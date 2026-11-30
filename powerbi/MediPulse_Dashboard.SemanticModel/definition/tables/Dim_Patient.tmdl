@@ -1,0 +1,93 @@
+table Dim_Patient
+
+	column patient_id
+		dataType: string
+		isKey
+		sourceColumn: patient_id
+
+	column birth_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: birth_date
+
+	column death_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: death_date
+
+	column is_deceased
+		dataType: int64
+		formatString: 0
+		sourceColumn: is_deceased
+
+	column gender
+		dataType: string
+		sourceColumn: gender
+
+	column race
+		dataType: string
+		sourceColumn: race
+
+	column ethnicity
+		dataType: string
+		sourceColumn: ethnicity
+
+	column age
+		dataType: int64
+		formatString: 0
+		sourceColumn: age
+
+	column age_group
+		dataType: string
+		sourceColumn: age_group
+
+	column city
+		dataType: string
+		sourceColumn: city
+
+	column state
+		dataType: string
+		sourceColumn: state
+
+	column county
+		dataType: string
+		sourceColumn: county
+
+	column zip_code
+		dataType: string
+		sourceColumn: zip_code
+
+	column latitude
+		dataType: double
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		sourceColumn: longitude
+
+	column total_healthcare_expenses
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_healthcare_expenses
+
+	column total_healthcare_coverage
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_healthcare_coverage
+
+	column annual_income
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: annual_income
+
+	partition Dim_Patient = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\patients_cleaned.csv"), [Delimiter=",", Columns=38, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "birth_date", "death_date", "is_deceased", "gender", "race", "ethnicity", "age", "age_group", "CITY", "STATE", "COUNTY", "ZIP", "LAT", "LON", "HEALTHCARE_EXPENSES", "HEALTHCARE_COVERAGE", "INCOME"}),
+			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "patient_id"}, {"CITY", "city"}, {"STATE", "state"}, {"COUNTY", "county"}, {"ZIP", "zip_code"}, {"LAT", "latitude"}, {"LON", "longitude"}, {"HEALTHCARE_EXPENSES", "total_healthcare_expenses"}, {"HEALTHCARE_COVERAGE", "total_healthcare_coverage"}, {"INCOME", "annual_income"}}),
+			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"patient_id", type text}, {"birth_date", type date}, {"death_date", type date}, {"is_deceased", Int64.Type}, {"gender", type text}, {"race", type text}, {"ethnicity", type text}, {"age", Int64.Type}, {"age_group", type text}, {"city", type text}, {"state", type text}, {"county", type text}, {"zip_code", type text}, {"latitude", type number}, {"longitude", type number}, {"total_healthcare_expenses", Currency.Type}, {"total_healthcare_coverage", Currency.Type}, {"annual_income", Currency.Type}})
+			in
+			    SetTypes

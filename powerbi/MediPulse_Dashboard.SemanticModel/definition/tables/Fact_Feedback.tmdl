@@ -1,0 +1,52 @@
+table Fact_Feedback
+
+	column feedback_id
+		dataType: string
+		isKey
+		sourceColumn: feedback_id
+
+	column patient_id
+		dataType: string
+		sourceColumn: patient_id
+
+	column encounter_id
+		dataType: string
+		sourceColumn: encounter_id
+
+	column facility_id
+		dataType: string
+		sourceColumn: facility_id
+
+	column department_id
+		dataType: string
+		sourceColumn: department_id
+
+	column feedback_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: feedback_date
+
+	column waiting_time_minutes
+		dataType: int64
+		formatString: 0
+		sourceColumn: waiting_time_minutes
+
+	column satisfaction_score
+		dataType: int64
+		formatString: 0
+		sourceColumn: satisfaction_score
+
+	column complaint_category
+		dataType: string
+		sourceColumn: complaint_category
+
+	partition Fact_Feedback = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\fact_feedback.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    ReplaceNone = Table.ReplaceValue(PromoteHeaders, "None", null, Replacer.ReplaceValue, {"complaint_category"}),
+			    SetTypes = Table.TransformColumnTypes(ReplaceNone, {{"feedback_id", type text}, {"patient_id", type text}, {"encounter_id", type text}, {"facility_id", type text}, {"department_id", type text}, {"feedback_date", type date}, {"waiting_time_minutes", Int64.Type}, {"satisfaction_score", Int64.Type}, {"complaint_category", type text}})
+			in
+			    SetTypes

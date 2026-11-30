@@ -1,0 +1,11 @@
+department_id,department_name,division,has_beds
+DEP_EMERGENCY,Emergency Medicine,Acute Services,False
+DEP_INPATIENT,Inpatient Internal Medicine,Inpatient Medicine,True
+DEP_ICU,Intensive Care Unit (ICU),Critical Care,True
+DEP_SURGERY,General & Specialized Surgery,Surgical Services,True
+DEP_CARDIOLOGY,Cardiology & Vascular Care,Medical Specialties,True
+DEP_PEDIATRICS,Pediatrics,Women & Children,True
+DEP_OBGYN,Obstetrics & Gynecology,Women & Children,True
+DEP_ORTHOPEDICS,Orthopedics,Surgical Specialties,False
+DEP_ONCOLOGY,Oncology & Hematology,Medical Specialties,False
+DEP_AMBULATORY,Ambulatory & Primary Care,Outpatient Services,False

@@ -1,0 +1,90 @@
+relationship Dim_Date_Fact_Encounter_Start
+	fromColumn: Fact_Encounter.start_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Date_Fact_Encounter_Stop
+	isActive: false
+	fromColumn: Fact_Encounter.stop_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Date_Fact_Bed_Daily
+	fromColumn: Fact_Bed_Daily.date_id
+	toColumn: Dim_Date.Date
+
+relationship Dim_Date_Fact_Claim
+	fromColumn: Fact_Claim.service_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Date_Fact_Feedback
+	fromColumn: Fact_Feedback.feedback_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Date_Fact_Claim_Transaction
+	fromColumn: Fact_Claim_Transaction.transaction_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Patient_Fact_Encounter
+	fromColumn: Fact_Encounter.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Dim_Patient_Fact_Claim
+	fromColumn: Fact_Claim.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Dim_Patient_Fact_Feedback
+	fromColumn: Fact_Feedback.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Dim_Patient_Fact_Claim_Transaction
+	fromColumn: Fact_Claim_Transaction.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Dim_Facility_Fact_Encounter
+	fromColumn: Fact_Encounter.facility_id
+	toColumn: Dim_Facility.facility_id
+
+relationship Dim_Facility_Fact_Bed_Daily
+	fromColumn: Fact_Bed_Daily.facility_id
+	toColumn: Dim_Facility.facility_id
+
+relationship Dim_Facility_Fact_Feedback
+	fromColumn: Fact_Feedback.facility_id
+	toColumn: Dim_Facility.facility_id
+
+relationship Dim_Facility_Dim_Provider
+	isActive: false
+	fromColumn: Dim_Provider.facility_id
+	toColumn: Dim_Facility.facility_id
+
+relationship Dim_Department_Fact_Encounter
+	fromColumn: Fact_Encounter.department_id
+	toColumn: Dim_Department.department_id
+
+relationship Dim_Department_Fact_Bed_Daily
+	fromColumn: Fact_Bed_Daily.department_id
+	toColumn: Dim_Department.department_id
+
+relationship Dim_Department_Fact_Feedback
+	fromColumn: Fact_Feedback.department_id
+	toColumn: Dim_Department.department_id
+
+relationship Dim_Provider_Fact_Encounter
+	fromColumn: Fact_Encounter.provider_id
+	toColumn: Dim_Provider.provider_id
+
+relationship Dim_Provider_Fact_Claim
+	fromColumn: Fact_Claim.provider_id
+	toColumn: Dim_Provider.provider_id
+
+relationship Dim_Payer_Fact_Encounter
+	fromColumn: Fact_Encounter.payer_id
+	toColumn: Dim_Payer.payer_id
+
+relationship Dim_Payer_Fact_Claim
+	fromColumn: Fact_Claim.primary_payer_id
+	toColumn: Dim_Payer.payer_id
+
+relationship Fact_Claim_Fact_Claim_Transaction
+	isActive: false
+	fromColumn: Fact_Claim_Transaction.claim_id
+	toColumn: Fact_Claim.claim_id

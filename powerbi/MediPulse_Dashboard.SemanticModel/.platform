@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MediPulse_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "25fdaf88-11a7-4176-86c8-74e4780b2148"
+  }
+}

@@ -1,0 +1,28 @@
+table Dim_Department
+
+	column department_id
+		dataType: string
+		isKey
+		sourceColumn: department_id
+
+	column department_name
+		dataType: string
+		sourceColumn: department_name
+
+	column division
+		dataType: string
+		sourceColumn: division
+
+	column has_beds
+		dataType: boolean
+		sourceColumn: has_beds
+
+	partition Dim_Department = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\departments.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"department_id", type text}, {"department_name", type text}, {"division", type text}, {"has_beds", type logical}})
+			in
+			    SetTypes

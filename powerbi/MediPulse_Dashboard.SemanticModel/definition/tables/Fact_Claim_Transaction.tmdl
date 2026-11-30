@@ -1,0 +1,58 @@
+table Fact_Claim_Transaction
+
+	column transaction_id
+		dataType: string
+		isKey
+		sourceColumn: transaction_id
+
+	column claim_id
+		dataType: string
+		sourceColumn: claim_id
+
+	column patient_id
+		dataType: string
+		sourceColumn: patient_id
+
+	column transaction_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: transaction_date
+
+	column transaction_datetime
+		dataType: dateTime
+		sourceColumn: transaction_datetime
+
+	column transaction_type
+		dataType: string
+		sourceColumn: transaction_type
+
+	column payment_method
+		dataType: string
+		sourceColumn: payment_method
+
+	column line_amount
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: line_amount
+
+	column line_payments
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: line_payments
+
+	column line_outstanding
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: line_outstanding
+
+	partition Fact_Claim_Transaction = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_transactions_cleaned.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"ID", "CLAIMID", "PATIENTID", "transaction_date", "transaction_datetime", "transaction_type", "AMOUNT", "PAYMENTS", "OUTSTANDING", "METHOD"}),
+			    RenameColumns = Table.RenameColumns(SelectColumns, {{"ID", "transaction_id"}, {"CLAIMID", "claim_id"}, {"PATIENTID", "patient_id"}, {"AMOUNT", "line_amount"}, {"PAYMENTS", "line_payments"}, {"OUTSTANDING", "line_outstanding"}, {"METHOD", "payment_method"}}),
+			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"transaction_id", type text}, {"claim_id", type text}, {"patient_id", type text}, {"transaction_date", type date}, {"transaction_datetime", type datetimezone}, {"transaction_type", type text}, {"payment_method", type text}, {"line_amount", Currency.Type}, {"line_payments", Currency.Type}, {"line_outstanding", Currency.Type}})
+			in
+			    SetTypes

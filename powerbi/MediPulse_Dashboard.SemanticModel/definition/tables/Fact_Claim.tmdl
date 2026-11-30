@@ -1,0 +1,60 @@
+table Fact_Claim
+
+	column claim_id
+		dataType: string
+		isKey
+		sourceColumn: claim_id
+
+	column patient_id
+		dataType: string
+		sourceColumn: patient_id
+
+	column provider_id
+		dataType: string
+		sourceColumn: provider_id
+
+	column primary_payer_id
+		dataType: string
+		sourceColumn: primary_payer_id
+
+	column service_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: service_date
+
+	column service_datetime
+		dataType: dateTime
+		sourceColumn: service_datetime
+
+	column claim_status
+		dataType: string
+		sourceColumn: claim_status
+
+	column total_billed_amount
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_billed_amount
+
+	column total_paid_amount
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_paid_amount
+
+	column outstanding_amount
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: outstanding_amount
+
+	partition Fact_Claim = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_cleaned.csv"), [Delimiter=",", Columns=40, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "PATIENTID", "PROVIDERID", "PRIMARYPATIENTINSURANCEID", "claim_date", "service_datetime", "claim_status", "total_billed_amount", "total_paid_amount", "outstanding_amount"}),
+			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "claim_id"}, {"PATIENTID", "patient_id"}, {"PROVIDERID", "provider_id"}, {"PRIMARYPATIENTINSURANCEID", "primary_payer_id"}, {"claim_date", "service_date"}}),
+			    ReplaceNullPayer = Table.ReplaceValue(RenameColumns, null, "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
+			    ReplaceBlankPayer = Table.ReplaceValue(ReplaceNullPayer, "", "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
+			    SetTypes = Table.TransformColumnTypes(ReplaceBlankPayer, {{"claim_id", type text}, {"patient_id", type text}, {"provider_id", type text}, {"primary_payer_id", type text}, {"service_date", type date}, {"service_datetime", type datetimezone}, {"claim_status", type text}, {"total_billed_amount", Currency.Type}, {"total_paid_amount", Currency.Type}, {"outstanding_amount", Currency.Type}})
+			in
+			    SetTypes

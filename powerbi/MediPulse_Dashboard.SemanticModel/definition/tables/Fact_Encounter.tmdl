@@ -1,0 +1,102 @@
+table Fact_Encounter
+
+	column encounter_id
+		dataType: string
+		isKey
+		sourceColumn: encounter_id
+
+	column patient_id
+		dataType: string
+		sourceColumn: patient_id
+
+	column facility_id
+		dataType: string
+		sourceColumn: facility_id
+
+	column provider_id
+		dataType: string
+		sourceColumn: provider_id
+
+	column payer_id
+		dataType: string
+		sourceColumn: payer_id
+
+	column department_id
+		dataType: string
+		sourceColumn: department_id
+
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: start_date
+
+	column stop_date
+		dataType: dateTime
+		formatString: Short Date
+		sourceColumn: stop_date
+
+	column start_datetime
+		dataType: dateTime
+		sourceColumn: start_datetime
+
+	column stop_datetime
+		dataType: dateTime
+		sourceColumn: stop_datetime
+
+	column encounter_class
+		dataType: string
+		sourceColumn: encounter_class
+
+	column encounter_code
+		dataType: string
+		sourceColumn: encounter_code
+
+	column encounter_description
+		dataType: string
+		sourceColumn: encounter_description
+
+	column base_encounter_cost
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: base_encounter_cost
+
+	column total_claim_cost
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_claim_cost
+
+	column payer_coverage
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: payer_coverage
+
+	column patient_out_of_pocket
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: patient_out_of_pocket
+
+	column length_of_stay_hours
+		dataType: double
+		sourceColumn: length_of_stay_hours
+
+	column length_of_stay_days
+		dataType: double
+		formatString: 0.00
+		sourceColumn: length_of_stay_days
+
+	partition Fact_Encounter = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\encounters_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    DeptMapSource = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\encounter_department_mapping.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    DeptMapPromote = Table.PromoteHeaders(DeptMapSource, [PromoteAllScalars=true]),
+			    MergeDept = Table.NestedJoin(PromoteHeaders, {"Id"}, DeptMapPromote, {"encounter_id"}, "DeptMap", JoinKind.LeftOuter),
+			    ExpandDept = Table.ExpandTableColumn(MergeDept, "DeptMap", {"department_id"}, {"department_id"}),
+			    SelectColumns = Table.SelectColumns(ExpandDept, {"Id", "PATIENT", "ORGANIZATION", "PROVIDER", "PAYER", "department_id", "encounter_date", "start_datetime", "stop_datetime", "encounter_class", "CODE", "DESCRIPTION", "BASE_ENCOUNTER_COST", "TOTAL_CLAIM_COST", "PAYER_COVERAGE", "patient_out_of_pocket", "length_of_stay_hours", "length_of_stay_days"}),
+			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "encounter_id"}, {"PATIENT", "patient_id"}, {"ORGANIZATION", "facility_id"}, {"PROVIDER", "provider_id"}, {"PAYER", "payer_id"}, {"encounter_date", "start_date"}, {"CODE", "encounter_code"}, {"DESCRIPTION", "encounter_description"}, {"BASE_ENCOUNTER_COST", "base_encounter_cost"}, {"TOTAL_CLAIM_COST", "total_claim_cost"}, {"PAYER_COVERAGE", "payer_coverage"}}),
+			    AddStopDate = Table.AddColumn(RenameColumns, "stop_date", each Date.From(DateTimeZone.From([stop_datetime])), type date),
+			    SetTypes = Table.TransformColumnTypes(AddStopDate, {{"encounter_id", type text}, {"patient_id", type text}, {"facility_id", type text}, {"provider_id", type text}, {"payer_id", type text}, {"department_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"start_datetime", type datetimezone}, {"stop_datetime", type datetimezone}, {"encounter_class", type text}, {"encounter_code", type text}, {"encounter_description", type text}, {"base_encounter_cost", Currency.Type}, {"total_claim_cost", Currency.Type}, {"payer_coverage", Currency.Type}, {"patient_out_of_pocket", Currency.Type}, {"length_of_stay_hours", type number}, {"length_of_stay_days", type number}})
+			in
+			    SetTypes

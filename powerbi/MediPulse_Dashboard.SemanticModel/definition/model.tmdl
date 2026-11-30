@@ -1,0 +1,27 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Date
+ref table Dim_Patient
+ref table Dim_Facility
+ref table Dim_Provider
+ref table Dim_Payer
+ref table Dim_Department
+ref table Fact_Encounter
+ref table Fact_Bed_Daily
+ref table Fact_Claim
+ref table Fact_Claim_Transaction
+ref table Fact_Feedback
+ref table _Measures
+
+ref cultureInfo en-IN

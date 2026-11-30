@@ -1,0 +1,79 @@
+# ==============================================================================
+# MediPulse Healthcare Analytics - .gitignore
+# ==============================================================================
+
+# --- Python & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+env/
+.env
+*.env
+
+# --- Jupyter & Testing Caches ---
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# --- Synthea Generator, Raw Datasets & Output Bundles ---
+# Raw Synthea files (>830MB) and generated FHIR/CSV outputs (>5GB) are excluded
+tools/*.jar
+tools/synthea-with-dependencies.jar
+output/
+data/raw/
+
+# --- Large Processed Datasets & Database Binaries ---
+# claims_transactions_cleaned.csv (246.76 MB) exceeds GitHub's 100MB hard limit.
+# claims_cleaned.csv (51.63 MB) exceeds GitHub's 50MB warning threshold.
+# SQLite database binaries (*.db) should not be tracked in source control.
+# These can be regenerated via notebooks/02_data_cleaning.ipynb and sql/schema.sql.
+data/processed/*.db
+data/processed/claims_transactions_cleaned.csv
+data/processed/claims_cleaned.csv
+
+# --- Power BI Local Cache & Binary Reports ---
+# PBIP files (.pbip, .tmdl, .pbir) are tracked in version control.
+# Local user caches, connection credentials, and manual desktop binaries (.pbix) are ignored.
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# --- Operating System & Editor Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+
+# --- Local Secrets & Credentials ---
+*.key
+*.pem
+secrets/
+credentials/

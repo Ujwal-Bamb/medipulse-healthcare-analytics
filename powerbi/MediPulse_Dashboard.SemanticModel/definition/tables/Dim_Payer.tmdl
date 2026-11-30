@@ -1,0 +1,46 @@
+table Dim_Payer
+
+	column payer_id
+		dataType: string
+		isKey
+		sourceColumn: payer_id
+
+	column payer_name
+		dataType: string
+		sourceColumn: payer_name
+
+	column ownership_type
+		dataType: string
+		sourceColumn: ownership_type
+
+	column total_amount_covered
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_amount_covered
+
+	column total_amount_uncovered
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_amount_uncovered
+
+	column total_payer_revenue
+		dataType: decimal
+		formatString: $#,##0.00
+		sourceColumn: total_payer_revenue
+
+	column unique_covered_members
+		dataType: int64
+		formatString: #,##0
+		sourceColumn: unique_covered_members
+
+	partition Dim_Payer = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\payers_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "OWNERSHIP", "AMOUNT_COVERED", "AMOUNT_UNCOVERED", "REVENUE", "UNIQUE_CUSTOMERS"}),
+			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "payer_id"}, {"NAME", "payer_name"}, {"OWNERSHIP", "ownership_type"}, {"AMOUNT_COVERED", "total_amount_covered"}, {"AMOUNT_UNCOVERED", "total_amount_uncovered"}, {"REVENUE", "total_payer_revenue"}, {"UNIQUE_CUSTOMERS", "unique_covered_members"}}),
+			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"payer_id", type text}, {"payer_name", type text}, {"ownership_type", type text}, {"total_amount_covered", Currency.Type}, {"total_amount_uncovered", Currency.Type}, {"total_payer_revenue", Currency.Type}, {"unique_covered_members", Int64.Type}})
+			in
+			    SetTypes
