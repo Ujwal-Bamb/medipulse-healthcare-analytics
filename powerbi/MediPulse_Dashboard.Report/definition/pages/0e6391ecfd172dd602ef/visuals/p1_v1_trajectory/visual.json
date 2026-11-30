@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p1_v1_trajectory",
   "position": {
-    "x": 16,
-    "y": 230,
-    "width": 740,
-    "height": 230,
-    "tabOrder": 20
+    "x": 228,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 14
   },
   "visual": {
     "visualType": "lineChart",
@@ -22,11 +22,11 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "Year Quarter"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Dim_Date.Year Quarter",
-              "nativeQueryRef": "Year Quarter"
+              "queryRef": "Dim_Date.Date",
+              "nativeQueryRef": "Date"
             }
           ]
         },
@@ -123,7 +123,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Quarterly Encounter Trajectory by Care Setting Class'"
+                  "Value": "'Quarterly Encounter Trajectory by Care Setting'"
                 }
               }
             },

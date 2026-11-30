@@ -46,7 +46,8 @@ table Fact_Feedback
 			let
 			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\fact_feedback.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    ReplaceNone = Table.ReplaceValue(PromoteHeaders, "None", null, Replacer.ReplaceValue, {"complaint_category"}),
-			    SetTypes = Table.TransformColumnTypes(ReplaceNone, {{"feedback_id", type text}, {"patient_id", type text}, {"encounter_id", type text}, {"facility_id", type text}, {"department_id", type text}, {"feedback_date", type date}, {"waiting_time_minutes", Int64.Type}, {"satisfaction_score", Int64.Type}, {"complaint_category", type text}})
+			    ReplaceNone = Table.ReplaceValue(PromoteHeaders, "None", "No Grievance", Replacer.ReplaceValue, {"complaint_category"}),
+			    ReplaceNull = Table.ReplaceValue(ReplaceNone, "", "No Grievance", Replacer.ReplaceValue, {"complaint_category"}),
+			    SetTypes = Table.TransformColumnTypes(ReplaceNull, {{"feedback_id", type text}, {"patient_id", type text}, {"encounter_id", type text}, {"facility_id", type text}, {"department_id", type text}, {"feedback_date", type date}, {"waiting_time_minutes", Int64.Type}, {"satisfaction_score", Int64.Type}, {"complaint_category", type text}})
 			in
 			    SetTypes

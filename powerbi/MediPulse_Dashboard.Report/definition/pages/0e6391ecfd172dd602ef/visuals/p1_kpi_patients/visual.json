@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p1_kpi_patients",
   "position": {
-    "x": 16,
-    "y": 118,
-    "width": 240,
-    "height": 100,
-    "tabOrder": 10
+    "x": 228,
+    "y": 88,
+    "width": 199,
+    "height": 92,
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "card",
@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Patients"
+                  "Property": "Total Unique Patients"
                 }
               },
-              "queryRef": "_Measures.Total Patients",
-              "nativeQueryRef": "Total Patients"
+              "queryRef": "_Measures.Total Unique Patients",
+              "nativeQueryRef": "Total Unique Patients"
             }
           ]
         }
@@ -39,7 +39,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -63,7 +63,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -137,7 +137,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Total Patient Volume'"
+                  "Value": "'Total Patients'"
                 }
               }
             },

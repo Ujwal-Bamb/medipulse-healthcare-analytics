@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p4_v4_rating_distribution",
   "position": {
-    "x": 768,
-    "y": 472,
-    "width": 496,
-    "height": 232,
-    "tabOrder": 23
+    "x": 752,
+    "y": 446,
+    "width": 512,
+    "height": 258,
+    "tabOrder": 17
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -105,7 +105,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rating Distribution Across Standard Likert Scale'"
+                  "Value": "'Likert Star Rating Distribution (1 to 5 Stars)'"
                 }
               }
             },

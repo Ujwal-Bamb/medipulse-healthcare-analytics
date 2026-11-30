@@ -138,9 +138,9 @@ Use this master audit table to verify each Power BI visual against the verified 
 - **Power BI Desktop GUI Rendering & Visual Refresh:** `PENDING MANUAL DESKTOP REFRESH`
   Power BI Desktop is a Windows desktop application. Visual canvas rendering and interactive cache population are completed upon opening `powerbi/MediPulse_Dashboard.pbip` in Power BI Desktop and executing a model refresh.
 - **Text-Based Power BI Project (.pbip) Artifacts:** `COMPLETED`
-  A full Power BI Project folder (`powerbi/MediPulse_Dashboard.pbip`) containing PBIR multi-page report definitions (`definition.pbir`, `report.json`, `pages.json`, and 69 fully populated `visual.json` containers across all 5 pages configured in a 16:9 widescreen layout with full-width Top Header Banners, Horizontal Navigation Strips, unclipped 100px KPI cards, and soft cool-slate `#EEF2F6` canvas theme) and TMDL tabular metadata (`database.tmdl`, `model.tmdl`, `relationships.tmdl`, `tables/*.tmdl`) is provided for direct opening in modern Power BI Desktop installations.
+  A full Power BI Project folder (`powerbi/MediPulse_Dashboard.pbip`) containing PBIR multi-page report definitions (`definition.pbir`, `report.json`, `pages.json`, and 84 fully populated `visual.json` containers across all 5 pages configured in a 16:9 widescreen layout with dedicated Left Vertical Rails, Top Header Strips, Top Slicers, unclipped 92px KPI cards, and soft cool-slate `#EEF2F6` canvas theme) and TMDL tabular metadata (`database.tmdl`, `model.tmdl`, `relationships.tmdl`, `tables/*.tmdl`) is provided for direct opening in modern Power BI Desktop installations.
 - **TMDL & PBIR Automated Schema Validation:** `VERIFIED (100% PASS)`
-  All 12 TMDL table definitions, 22 relationships (19 active, 3 inactive), 63 DAX measures, and 69 PBIR visual containers were programmatically validated against Microsoft Fabric schema specifications with zero errors, zero field/measure mismatch, zero coordinate boundary violations, and zero KPI card text clipping.
+  All 12 TMDL table definitions, 22 relationships (19 active, 3 inactive), 82 DAX measures, and 84 PBIR visual containers were programmatically validated against Microsoft Fabric PBIR 2.1.0 schema specifications with zero errors, zero field/measure mismatch, zero coordinate boundary violations, and zero KPI card text clipping.
 
 ---
 

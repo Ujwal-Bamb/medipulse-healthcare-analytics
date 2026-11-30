@@ -41,6 +41,7 @@ table Dim_Payer
 			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "OWNERSHIP", "AMOUNT_COVERED", "AMOUNT_UNCOVERED", "REVENUE", "UNIQUE_CUSTOMERS"}),
 			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "payer_id"}, {"NAME", "payer_name"}, {"OWNERSHIP", "ownership_type"}, {"AMOUNT_COVERED", "total_amount_covered"}, {"AMOUNT_UNCOVERED", "total_amount_uncovered"}, {"REVENUE", "total_payer_revenue"}, {"UNIQUE_CUSTOMERS", "unique_covered_members"}}),
-			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"payer_id", type text}, {"payer_name", type text}, {"ownership_type", type text}, {"total_amount_covered", Currency.Type}, {"total_amount_uncovered", Currency.Type}, {"total_payer_revenue", Currency.Type}, {"unique_covered_members", Int64.Type}})
+			    ReplaceNoInsurance = Table.ReplaceValue(RenameColumns, "NO_INSURANCE", "Self-Pay / Uninsured", Replacer.ReplaceText, {"payer_name"}),
+			    SetTypes = Table.TransformColumnTypes(ReplaceNoInsurance, {{"payer_id", type text}, {"payer_name", type text}, {"ownership_type", type text}, {"total_amount_covered", Currency.Type}, {"total_amount_uncovered", Currency.Type}, {"total_payer_revenue", Currency.Type}, {"unique_covered_members", Int64.Type}})
 			in
 			    SetTypes

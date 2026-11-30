@@ -19,6 +19,7 @@
 | **Milestone 13** | PBIR Layout, Navigation & Broken Visual Remediation | Principal BI Architect & Senior PBIR Engineer | **VERIFIED** | Milestone 12 | 89 visuals across 5 pages, resolved (Blank) payer, fixed clipping, populated 5th DQ card |
 | **Milestone 14** | Executive Widescreen (16:9) Layout, Typography & Theme Overhaul | Principal BI Architect & Senior Healthcare Analyst | **VERIFIED** | Milestone 13 | 1280x720 canvas, `#EEF2F6` theme, 1248px horizontal nav strip, unclipped 100px KPI cards, 69 PBIR visuals |
 | **Milestone 15** | Git Repository Initialization, Safe .gitignore & GitHub Remote Push | Principal DevOps & Analytics Engineer | **VERIFIED** | Milestone 14 | Initialized git, configured safe `.gitignore` (excluded >800MB raw, 197MB JAR, 5GB output, >50MB CSVs), verified 141 staged files (~32MB total), pushed to GitHub `origin main` |
+| **Milestone 16** | Power BI Full 5-Page Rebuild, Dedicated Left Rail & Visual Polish | Principal BI Architect & Senior PBIR Engineer | **VERIFIED** | Milestone 15 | Rebuilt all 5 pages with dedicated Left Vertical Rail (200px), Top Header Strip, Top Slicers, unclipped 92px KPI cards, mapped self-pay to 'Self-Pay / Uninsured', dynamic 'PASS' DQ status, fixed Page 5 parity table (84 PBIR visuals validated 100% against Fabric 2.1.0) |
 
 ---
 
@@ -215,6 +216,28 @@
 - **Verification Result:**
   - Repository status: **INITIALIZED & PUSHED** (2026-12-01).
 
+#### Milestone 16: Complete Power BI 5-Page Rebuild, Dedicated Left Rail & Visual Polish
+- **Tasks:**
+  - **Eliminated `(Blank)` Cards & Cross-Filter Issues:**
+    - Updated `Dim_Payer.tmdl` to explicitly map `NO_INSURANCE` to `"Self-Pay / Uninsured"`, eliminating `(Blank)` across all payer visuals and slicers.
+    - Updated `Fact_Feedback.tmdl` to explicitly map nulls and `"None"` to `"No Grievance"`, eliminating `(Blank)` and raw `"None"` bars in patient grievance root cause analysis.
+    - Applied defensive `COALESCE` across all KPI measures (`Total Encounters`, `Total Unique Patients`, `Total Billed Amount`, `Total Paid Amount`, `Net Collection Ratio`, `Completed Surveys`, `Average Satisfaction Rating`, `Mean Waiting Time (Minutes)`), guaranteeing valid values under any slicer selection.
+  - **Data Quality & Reconciliation Audit Overhaul (Never Fake `100% PASS`):**
+    - Rewrote `_Measures[DQ Overall Test Status]` to dynamically evaluate all 4 integrity violation checks (`[DQ Orphan Patient Encounters] = 0`, `[DQ Negative Claim Cost Violations] = 0`, `[DQ Out-of-Bounds Occupancy Violations] = 0`, `[DQ Invalid Satisfaction Score Violations] = 0`) and verify all 4 fact row counts are non-blank and > 0, returning dynamic `"PASS"` (or `"FAIL"` / `"CHECK REQUIRED"`).
+    - Fixed root cause of "Something's wrong with one or more fields" in Page 5 visual `p5_v1_kpi_parity`: replaced unlinked `Fact_Claim` fields with conformed `Fact_Encounter.total_claim_cost` (`Total Facility Cost (Encounters)`) and direct conformed feedback metrics, ensuring 100% relational path integrity across `Dim_Facility`.
+    - Expanded `p5_v1_kpi_parity` across full $1036\text{ px}$ width for comprehensive executive facility audit reporting.
+  - **Executive 16:9 Widescreen Design & Structural Chrome:**
+    - Configured persistent **Dedicated Left Vertical Rail** ($X: 16, W: 200\text{ px}$): Brand Box ($H: 64$), Vertical `pageNavigator` ($H: 224$), Context Slicer 1 ($H: 186$), Context Slicer 2 ($H: 190$).
+    - Configured **Top Header Strip** ($X: 228, Y: 16, H: 64$): Page Title Banner ($W: 376$) and 3 side-by-side Top Slicers ($W: 210$ each) with zero control clipping.
+    - Configured **5 KPI Cards Band** ($X: 228, Y: 88, H: 92$): Generously proportioned cards ($W: 199\text{ px}-200\text{ px}$, $H: 92\text{ px}$, 22pt bold callouts, 9pt category labels) with zero number clipping.
+    - Simplified page display names in `page.json` (`Executive Overview`, `Hospital Operations`, `Revenue Cycle`, `Patient Experience`, `Data Quality Audit`) to prevent text wrapping in navigation buttons.
+  - **Schema & Model Validation:**
+    - Validated all 84 visual definitions across all 5 pages against Microsoft Fabric PBIR 2.1.0 schema (84 / 84 PASS, 0 errors).
+    - Validated entire semantic model: 12 TMDL tables, 22 relationships (19 active, 3 inactive), 82 DAX measures (0 errors, 0 warnings).
+- **Verification Result:**
+  - Status: **VERIFIED & COMPLETED** (2026-12-01).
+  - Power BI Desktop Visual Refresh: **PENDING MANUAL DESKTOP REFRESH** (Requires launching `MediPulse_Dashboard.pbip` in Power BI Desktop).
+
 ---
 
 ### Change Log & Audit Trail
@@ -230,3 +253,4 @@
 | 2026-12-01 03:40 | Milestone 13 | Complete PBIR layout overhaul: Added Left Navigation & Context Sidebar (Brand Box, native `pageNavigator`, cohort cards) and Top Header Title Banners across all 5 pages (89 visuals total). Fixed KPI card callout clipping (height 95px, 24pt/9pt fonts). Fixed Page 5 DAX error in `DQ Orphan Patient Encounters` and populated 5th card (`100% PASS`). Handled `(Blank)` payer by mapping 8,511 self-pay claims to `NO_INSURANCE`. Replaced `'None'` with `null` in feedback complaints, removing the empty `'None'` grievance bar. Programmatically validated 89 visuals (100% PASS). | Principal BI Architect & Senior PBIR Engineer | Complete PBIR UX & Visual Layout COMPLETED; Desktop refresh PENDING MANUAL DESKTOP REFRESH. |
 | 2026-12-01 04:15 | Milestone 14 | Executive Design System, Typography & Horizontal Layout Overhaul: Converted report to a 16:9 widescreen layout (1280x720) with 16px margins, 12px gutters, soft cool-slate canvas background (`#EEF2F6`), pure white visual cards (`#FFFFFF`), subtle borders (`#E2E8F0`), and deep navy header accents (`#0F2537`). Replaced narrow vertical navigator with a full-width Horizontal Navigation Strip across 1248px (`orientation: "Horizontal"`), completely eliminating vertical letter-stacking. Expanded KPI cards to 100px height with 24pt bold callout and 10pt label (zero number clipping). Programmatically validated 69 PBIR visuals across all 5 pages (100% PASS). | Principal BI Architect & Senior Healthcare Analyst | Executive UI/UX & PBIR Widescreen Layout VERIFIED (100% PASS); Desktop refresh PENDING MANUAL DESKTOP REFRESH. |
 | 2026-12-01 04:55 | Milestone 15 | Repository Initialization, Safe .gitignore & Remote Push: Created comprehensive `.gitignore` excluding >5GB output, 197MB JAR, ~833MB raw CSVs, and >50MB processed CSVs. Authored `requirements.txt`. Updated `README.md` with repo links, quickstart, and data policy. Staged 141 safe files (~32MB total). Initialized git (`main`), configured remote `origin https://github.com/Ujwal-Bamb/medipulse-healthcare-analytics.git`, and committed cleanly. | Principal DevOps & Analytics Engineer | Repository initialized and pushed to GitHub remote `origin main`. |
+| 2026-12-01 05:12 | Milestone 16 | Power BI Full 5-Page Rebuild, Dedicated Left Rail & Visual Polish: Rebuilt 84 PBIR visuals across 5 pages with dedicated Left Vertical Rail (200px), Top Header Strip (64px), 3 Top Slicers (210px each), unclipped 92px KPI cards. Mapped self-pay to 'Self-Pay / Uninsured', mapped null complaints to 'No Grievance', implemented dynamic 'PASS' DQ status, and fixed broken Page 5 facility parity table. 100% Fabric PBIR 2.1.0 schema compliance (84/84 PASS). | Principal BI Architect & Senior PBIR Engineer | Full 5-Page PBIR Executive Dashboard REBUILT & VERIFIED (100% PASS); Desktop refresh PENDING MANUAL DESKTOP REFRESH. |

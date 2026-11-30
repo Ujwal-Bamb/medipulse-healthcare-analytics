@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p5_v2_relational_integrity",
   "position": {
-    "x": 16,
-    "y": 472,
-    "width": 740,
-    "height": 232,
-    "tabOrder": 21
+    "x": 228,
+    "y": 446,
+    "width": 512,
+    "height": 258,
+    "tabOrder": 15
   },
   "visual": {
     "visualType": "tableEx",
@@ -143,7 +143,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Relational Integrity & Boundary Audit Scorecard'"
+                  "Value": "'Relational Integrity & Boundary Violation Audit'"
                 }
               }
             },

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p3_kpi_patient_oop",
   "position": {
-    "x": 772,
-    "y": 118,
-    "width": 240,
-    "height": 100,
-    "tabOrder": 13
+    "x": 855,
+    "y": 88,
+    "width": 199,
+    "height": 92,
+    "tabOrder": 12
   },
   "visual": {
     "visualType": "card",
@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Patient OOP Liability"
+                  "Property": "Patient Financial Liability Share %"
                 }
               },
-              "queryRef": "_Measures.Total Patient OOP Liability",
-              "nativeQueryRef": "Total Patient OOP Liability"
+              "queryRef": "_Measures.Patient Financial Liability Share %",
+              "nativeQueryRef": "Patient Financial Liability Share %"
             }
           ]
         }
@@ -39,7 +39,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -63,7 +63,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -137,7 +137,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Patient Financial Liability (OOP)'"
+                  "Value": "'Patient OOP Share %'"
                 }
               }
             },

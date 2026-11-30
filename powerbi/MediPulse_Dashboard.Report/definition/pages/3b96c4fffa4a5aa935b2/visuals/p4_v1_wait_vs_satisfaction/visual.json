@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p4_v1_wait_vs_satisfaction",
   "position": {
-    "x": 16,
-    "y": 230,
-    "width": 740,
-    "height": 230,
-    "tabOrder": 20
+    "x": 228,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 14
   },
   "visual": {
     "visualType": "scatterChart",
@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Feedback"
+                      "Entity": "Dim_Department"
                     }
                   },
-                  "Property": "feedback_id"
+                  "Property": "department_name"
                 }
               },
-              "queryRef": "Fact_Feedback.feedback_id",
-              "nativeQueryRef": "feedback_id"
+              "queryRef": "Dim_Department.department_name",
+              "nativeQueryRef": "department_name"
             }
           ]
         },
@@ -34,17 +34,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Feedback"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "waiting_time_minutes"
+                  "Property": "Mean Waiting Time (Minutes)"
                 }
               },
-              "queryRef": "Fact_Feedback.waiting_time_minutes",
-              "nativeQueryRef": "waiting_time_minutes"
+              "queryRef": "_Measures.Mean Waiting Time (Minutes)",
+              "nativeQueryRef": "Mean Waiting Time (Minutes)"
             }
           ]
         },
@@ -52,17 +52,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Feedback"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "satisfaction_score"
+                  "Property": "Average Satisfaction Rating"
                 }
               },
-              "queryRef": "Fact_Feedback.satisfaction_score",
-              "nativeQueryRef": "satisfaction_score"
+              "queryRef": "_Measures.Average Satisfaction Rating",
+              "nativeQueryRef": "Average Satisfaction Rating"
             }
           ]
         }
@@ -123,7 +123,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Patient Satisfaction Decay vs. Triage Waiting Time'"
+                  "Value": "'Satisfaction Rating vs. Clinical Waiting Time by Department'"
                 }
               }
             },

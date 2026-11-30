@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p3_v2_oop_by_class",
   "position": {
-    "x": 768,
-    "y": 230,
-    "width": 496,
-    "height": 230,
-    "tabOrder": 21
+    "x": 752,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 15
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -40,11 +40,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Patient OOP Liability"
+                  "Property": "Patient Out-of-Pocket Liability"
                 }
               },
-              "queryRef": "_Measures.Total Patient OOP Liability",
-              "nativeQueryRef": "Total Patient OOP Liability"
+              "queryRef": "_Measures.Patient Out-of-Pocket Liability",
+              "nativeQueryRef": "Patient Out-of-Pocket Liability"
             }
           ]
         }
@@ -105,7 +105,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Patient Financial Responsibility Share by Care Class'"
+                  "Value": "'Patient Out-of-Pocket Liability by Care Setting Class'"
                 }
               }
             },

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p1_kpi_alos",
   "position": {
-    "x": 268,
-    "y": 118,
-    "width": 240,
-    "height": 100,
-    "tabOrder": 11
+    "x": 437,
+    "y": 88,
+    "width": 199,
+    "height": 92,
+    "tabOrder": 10
   },
   "visual": {
     "visualType": "card",
@@ -22,11 +22,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Executive ALOS"
+                  "Property": "Inpatient ALOS"
                 }
               },
-              "queryRef": "_Measures.Executive ALOS",
-              "nativeQueryRef": "Executive ALOS"
+              "queryRef": "_Measures.Inpatient ALOS",
+              "nativeQueryRef": "Inpatient ALOS"
             }
           ]
         }
@@ -39,7 +39,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "22D"
                 }
               }
             },
@@ -63,7 +63,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },

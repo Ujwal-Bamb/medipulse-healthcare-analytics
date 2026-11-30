@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
-  "name": "p1_top_nav",
+  "name": "p5_nav",
   "position": {
     "x": 16,
-    "y": 72,
-    "width": 1248,
-    "height": 36,
-    "tabOrder": 6
+    "y": 88,
+    "width": 200,
+    "height": 224,
+    "tabOrder": 2
   },
   "visual": {
     "visualType": "pageNavigator",
@@ -17,7 +17,7 @@
             "orientation": {
               "expr": {
                 "Literal": {
-                  "Value": "'Horizontal'"
+                  "Value": "'Vertical'"
                 }
               }
             }
@@ -66,6 +66,44 @@
                   "expr": {
                     "Literal": {
                       "Value": "'#E2E8F0'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Navigation Menu'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F2537'"
                     }
                   }
                 }

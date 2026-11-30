@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p4_v2_grievances_breakdown",
   "position": {
-    "x": 768,
-    "y": 230,
-    "width": 496,
-    "height": 230,
-    "tabOrder": 21
+    "x": 752,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 15
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -105,7 +105,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Structured Patient Grievance Root Causes'"
+                  "Value": "'Grievance Root Causes by Category (Excluding No Grievance)'"
                 }
               }
             },

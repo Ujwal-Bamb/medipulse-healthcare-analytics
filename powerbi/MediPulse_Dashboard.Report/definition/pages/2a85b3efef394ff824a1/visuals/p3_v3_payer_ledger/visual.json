@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p3_v3_payer_ledger",
   "position": {
-    "x": 16,
-    "y": 472,
-    "width": 740,
-    "height": 232,
-    "tabOrder": 22
+    "x": 228,
+    "y": 446,
+    "width": 512,
+    "height": 258,
+    "tabOrder": 16
   },
   "visual": {
     "visualType": "tableEx",
@@ -30,17 +30,17 @@
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Dim_Payer"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "ownership_type"
+                  "Property": "Total Claims Incurred"
                 }
               },
-              "queryRef": "Dim_Payer.ownership_type",
-              "nativeQueryRef": "ownership_type"
+              "queryRef": "_Measures.Total Claims Incurred",
+              "nativeQueryRef": "Total Claims Incurred"
             },
             {
               "field": {
@@ -78,20 +78,6 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Outstanding Balance"
-                }
-              },
-              "queryRef": "_Measures.Total Outstanding Balance",
-              "nativeQueryRef": "Total Outstanding Balance"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
                   "Property": "Net Collection Ratio"
                 }
               },
@@ -106,11 +92,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Claim Denial Rate"
+                  "Property": "Outstanding Balance Amount"
                 }
               },
-              "queryRef": "_Measures.Claim Denial Rate",
-              "nativeQueryRef": "Claim Denial Rate"
+              "queryRef": "_Measures.Outstanding Balance Amount",
+              "nativeQueryRef": "Outstanding Balance Amount"
             }
           ]
         }
@@ -171,7 +157,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Payer Adjudication & Settlement Ledger'"
+                  "Value": "'Payer Adjudication & Collections Settlement Ledger'"
                 }
               }
             },

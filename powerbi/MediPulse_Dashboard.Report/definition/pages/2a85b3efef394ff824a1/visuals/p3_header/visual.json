@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p3_header",
   "position": {
-    "x": 16,
+    "x": 228,
     "y": 16,
-    "width": 450,
-    "height": 48,
-    "tabOrder": 1
+    "width": 376,
+    "height": 64,
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "textbox",
@@ -18,7 +18,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "MediPulse Analytics  |  Revenue Cycle\n",
+                    "value": "MediPulse Analytics  |  Revenue Cycle & Insurance Claims\n",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "13pt",
@@ -26,7 +26,7 @@
                     }
                   },
                   {
-                    "value": "Claims Adjudication, Reimbursement & OOP Liability",
+                    "value": "Gross Billed Charges, Adjudication, Collections & Patient OOP Share",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#4A607A"

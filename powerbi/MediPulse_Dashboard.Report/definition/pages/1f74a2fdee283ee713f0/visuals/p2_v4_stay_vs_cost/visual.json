@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p2_v4_stay_vs_cost",
   "position": {
-    "x": 768,
-    "y": 472,
-    "width": 496,
-    "height": 232,
-    "tabOrder": 23
+    "x": 752,
+    "y": 446,
+    "width": 512,
+    "height": 258,
+    "tabOrder": 17
   },
   "visual": {
     "visualType": "scatterChart",
@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Encounter"
+                      "Entity": "Dim_Department"
                     }
                   },
-                  "Property": "encounter_id"
+                  "Property": "department_name"
                 }
               },
-              "queryRef": "Fact_Encounter.encounter_id",
-              "nativeQueryRef": "encounter_id"
+              "queryRef": "Dim_Department.department_name",
+              "nativeQueryRef": "department_name"
             }
           ]
         },
@@ -34,17 +34,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Encounter"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "length_of_stay_days"
+                  "Property": "Inpatient ALOS"
                 }
               },
-              "queryRef": "Fact_Encounter.length_of_stay_days",
-              "nativeQueryRef": "length_of_stay_days"
+              "queryRef": "_Measures.Inpatient ALOS",
+              "nativeQueryRef": "Inpatient ALOS"
             }
           ]
         },
@@ -52,17 +52,17 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact_Encounter"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "total_claim_cost"
+                  "Property": "Average Cost per Inpatient Day"
                 }
               },
-              "queryRef": "Fact_Encounter.total_claim_cost",
-              "nativeQueryRef": "total_claim_cost"
+              "queryRef": "_Measures.Average Cost per Inpatient Day",
+              "nativeQueryRef": "Average Cost per Inpatient Day"
             }
           ]
         }
@@ -123,7 +123,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Inpatient Stay Duration vs. Total Encounter Cost'"
+                  "Value": "'Inpatient Stay Duration vs. Inpatient Daily Cost'"
                 }
               }
             },

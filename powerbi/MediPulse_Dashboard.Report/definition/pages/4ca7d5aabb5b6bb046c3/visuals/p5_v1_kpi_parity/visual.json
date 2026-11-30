@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p5_v1_kpi_parity",
   "position": {
-    "x": 16,
-    "y": 230,
-    "width": 1248,
-    "height": 230,
-    "tabOrder": 20
+    "x": 228,
+    "y": 188,
+    "width": 1036,
+    "height": 250,
+    "tabOrder": 14
   },
   "visual": {
     "visualType": "tableEx",
@@ -78,11 +78,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Billed Amount"
+                  "Property": "Total Facility Cost (Encounters)"
                 }
               },
-              "queryRef": "_Measures.Total Billed Amount",
-              "nativeQueryRef": "Total Billed Amount"
+              "queryRef": "_Measures.Total Facility Cost (Encounters)",
+              "nativeQueryRef": "Total Facility Cost (Encounters)"
             },
             {
               "field": {
@@ -92,39 +92,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Paid Amount"
+                  "Property": "Patient Out-of-Pocket Liability"
                 }
               },
-              "queryRef": "_Measures.Total Paid Amount",
-              "nativeQueryRef": "Total Paid Amount"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Net Collection Ratio"
-                }
-              },
-              "queryRef": "_Measures.Net Collection Ratio",
-              "nativeQueryRef": "Net Collection Ratio"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Patient Financial Liability Share %"
-                }
-              },
-              "queryRef": "_Measures.Patient Financial Liability Share %",
-              "nativeQueryRef": "Patient Financial Liability Share %"
+              "queryRef": "_Measures.Patient Out-of-Pocket Liability",
+              "nativeQueryRef": "Patient Out-of-Pocket Liability"
             },
             {
               "field": {
@@ -153,6 +125,20 @@
               },
               "queryRef": "_Measures.Mean Waiting Time (Minutes)",
               "nativeQueryRef": "Mean Waiting Time (Minutes)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Grievances Filed"
+                }
+              },
+              "queryRef": "_Measures.Total Grievances Filed",
+              "nativeQueryRef": "Total Grievances Filed"
             }
           ]
         }
@@ -213,7 +199,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cross-Platform Metric Parity Reconciliation Ledger'"
+                  "Value": "'Cross-Platform Metric Parity Reconciliation Ledger by Hospital Facility'"
                 }
               }
             },

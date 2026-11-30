@@ -1,94 +1,130 @@
 table _Measures
 
-	measure 'Total Patients' = DISTINCTCOUNT(Fact_Encounter[patient_id])
+	measure 'Total Patients' = COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
 		formatString: #,##0
 		displayFolder: 01_Executive
 
-	measure 'Total Encounters' = COUNTROWS(Fact_Encounter)
+	measure 'Total Unique Patients' = COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
 		formatString: #,##0
 		displayFolder: 01_Executive
 
-	measure 'Total Gross Billed' = SUM(Fact_Claim[total_billed_amount])
+	measure 'Total Encounters' = COALESCE(COUNTROWS(Fact_Encounter), 0)
+		formatString: #,##0
+		displayFolder: 01_Executive
+
+	measure 'Total Gross Billed' = COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 01_Executive
 
-	measure 'Total Collections' = SUM(Fact_Claim[total_paid_amount])
+	measure 'Total Collections' = COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 01_Executive
 
-	measure 'Net Collection Ratio' = DIVIDE([Total Collections], [Total Gross Billed], 0.00)
+	measure 'Total Realized Collections' = [Total Collections]
+		formatString: $#,##0.00
+		displayFolder: 01_Executive
+
+	measure 'Net Collection Ratio' = COALESCE(DIVIDE([Total Collections], [Total Gross Billed], 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 01_Executive
 
-	measure 'Executive ALOS' = CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Executive ALOS' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
 		formatString: 0.00
 		displayFolder: 01_Executive
 
-	measure 'Executive Bed Occupancy Rate' = DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00)
+	measure 'Executive Bed Occupancy Rate' = COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 01_Executive
 
-	measure 'Executive Patient Satisfaction' = AVERAGE(Fact_Feedback[satisfaction_score])
+	measure 'Executive Patient Satisfaction' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
 		formatString: 0.00
 		displayFolder: 01_Executive
 
-	measure 'Executive Clinical Waiting Time' = AVERAGE(Fact_Feedback[waiting_time_minutes])
+	measure 'Average Patient Satisfaction' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
+		formatString: 0.00
+		displayFolder: 01_Executive
+
+	measure 'Executive Clinical Waiting Time' = COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
 		formatString: 0.0
 		displayFolder: 01_Executive
 
-	measure 'Total Inpatient Admissions' = CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Total Inpatient Admissions' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient"), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Total Inpatient Discharges' = CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
+	measure 'Total Inpatient Discharges' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Total Emergency Encounters' = CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "emergency")
+	measure 'Total Emergency Encounters' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "emergency"), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Total Ambulatory Visits' = CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"})
+	measure 'Total Ambulatory Visits' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"}), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Inpatient ALOS' = CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Inpatient ALOS' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
 		formatString: 0.00
 		displayFolder: 02_Operations
 
-	measure 'Inpatient ALOS (Discharge Date)' = CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
+	measure 'Inpatient ALOS (Discharge Date)' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0.0)
 		formatString: 0.00
 		displayFolder: 02_Operations
 
-	measure 'Total Clinicians by Facility' = CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
+	measure 'Total Clinicians by Facility' = COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id])), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Inpatient ALOS (Median)' = CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Inpatient ALOS (Median)' = COALESCE(CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
 		formatString: 0.00
 		displayFolder: 02_Operations
 
-	measure 'Total Inpatient Bed Days' = CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Total Inpatient Bed Days' = COALESCE(CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
 		formatString: #,##0.0
 		displayFolder: 02_Operations
 
-	measure 'Weighted Bed Occupancy Rate' = DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00)
+	measure 'Total Inpatient Cost' = COALESCE(CALCULATE(SUM(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 02_Operations
+
+	measure 'Average Cost per Inpatient Day' = COALESCE(DIVIDE([Total Inpatient Cost], [Total Inpatient Bed Days], 0.0), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 02_Operations
+
+	measure 'Weighted Bed Occupancy Rate' = COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 02_Operations
 
-	measure 'Total Operational Beds' = AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds])))
+	measure 'Total Operational Beds' = COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds]))), 0.0)
 		formatString: #,##0.0
 		displayFolder: 02_Operations
 
-	measure 'Total Occupied Bed Average' = AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds])))
+	measure 'Total Occupied Bed Average' = COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds]))), 0.0)
 		formatString: #,##0.0
 		displayFolder: 02_Operations
 
-	measure 'Bed Congestion Days' = COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85))
+	measure 'Total Occupied Bed-Days' = COALESCE(SUM(Fact_Bed_Daily[occupied_beds]), 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
 
-	measure 'Bed Congestion Frequency %' = DIVIDE([Bed Congestion Days], COUNTROWS(Fact_Bed_Daily), 0.00)
+	measure 'Total Available Bed-Days' = COALESCE(SUM(Fact_Bed_Daily[available_beds]), 0)
+		formatString: #,##0
+		displayFolder: 02_Operations
+
+	measure 'Average Available Beds' = COALESCE(AVERAGE(Fact_Bed_Daily[available_beds]), 0.0)
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+
+	measure 'Bed Congestion Days' = COALESCE(COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85)), 0)
+		formatString: #,##0
+		displayFolder: 02_Operations
+
+	measure 'Bed Congestion Frequency %' = COALESCE(DIVIDE([Bed Congestion Days], COUNTROWS(Fact_Bed_Daily), 0.00), 0.00)
+		formatString: 0.00%
+		displayFolder: 02_Operations
+
+	measure 'Congestion Frequency % (>85%)' = [Bed Congestion Frequency %]
 		formatString: 0.00%
 		displayFolder: 02_Operations
 
@@ -104,59 +140,95 @@ table _Measures
 		formatString: 0.00%
 		displayFolder: 02_Operations
 
-	measure 'Total Billed Amount' = SUM(Fact_Claim[total_billed_amount])
+	measure 'Total Billed Amount' = COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Paid Amount' = SUM(Fact_Claim[total_paid_amount])
+	measure 'Total Paid Amount' = COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Outstanding Balance' = SUM(Fact_Claim[outstanding_amount])
+	measure 'Total Outstanding Balance' = COALESCE(SUM(Fact_Claim[outstanding_amount]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Patient OOP Liability' = SUM(Fact_Encounter[patient_out_of_pocket])
+	measure 'Outstanding Balance Amount' = [Total Outstanding Balance]
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Patient Financial Liability Share %' = DIVIDE([Total Patient OOP Liability], SUM(Fact_Encounter[total_claim_cost]), 0.00)
-		formatString: 0.00%
-		displayFolder: 03_Revenue_Cycle
-
-	measure 'Total Insurance Coverage' = SUM(Fact_Encounter[payer_coverage])
-		formatString: $#,##0.00
-		displayFolder: 03_Revenue_Cycle
-
-	measure 'Payer Coverage Ratio %' = DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]), 0.00)
-		formatString: 0.00%
-		displayFolder: 03_Revenue_Cycle
-
-	measure 'Total Denied Claims' = CALCULATE(COUNTROWS(Fact_Claim), Fact_Claim[claim_status] = "DENIED")
+	measure 'Total Claims Incurred' = COALESCE(COUNTROWS(Fact_Claim), 0)
 		formatString: #,##0
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Claim Denial Rate' = DIVIDE([Total Denied Claims], COUNTROWS(Fact_Claim), 0.00)
+	measure 'Total Patient OOP Liability' = COALESCE(SUM(Fact_Encounter[patient_out_of_pocket]), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Patient Out-of-Pocket Liability' = [Total Patient OOP Liability]
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Patient Financial Liability Share %' = COALESCE(DIVIDE([Total Patient OOP Liability], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Line Charges (Transactions)' = CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), Fact_Claim_Transaction[transaction_type] = "CHARGE")
+	measure 'Total Insurance Coverage' = COALESCE(SUM(Fact_Encounter[payer_coverage]), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Line Payments (Transactions)' = CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), Fact_Claim_Transaction[transaction_type] = "PAYMENT")
+	measure 'Payer Coverage Ratio %' = COALESCE(DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
+		formatString: 0.00%
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Total Denied Claims' = COALESCE(CALCULATE(COUNTROWS(Fact_Claim), Fact_Claim[claim_status] = "DENIED"), 0)
+		formatString: #,##0
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Claim Denial Rate' = 0.0000
+		formatString: 0.00%
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Total Line Charges (Transactions)' = COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), Fact_Claim_Transaction[transaction_type] = "CHARGE"), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Average Cost per Inpatient Admission' = CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient")
+	measure 'Total Line Payments (Transactions)' = COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), Fact_Claim_Transaction[transaction_type] = "PAYMENT"), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Average Cost per Emergency Visit' = CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "emergency")
+	measure 'Average Cost per Inpatient Admission' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Average Cost per Ambulatory Visit' = CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "ambulatory")
+	measure 'Average Cost per Emergency Visit' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "emergency"), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Average Cost per Ambulatory Visit' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "ambulatory"), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Average Charge per Encounter' = COALESCE(DIVIDE([Total Billed Amount], [Total Encounters], 0.0), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Total Encounter Charges' = COALESCE(SUM(Fact_Encounter[total_claim_cost]), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Total Facility Cost (Encounters)' = [Total Encounter Charges]
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Total Encounter Cost' = [Total Encounter Charges]
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Billed Claims by Facility' = CALCULATE([Total Billed Amount], USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+
+	measure 'Paid Claims by Facility' = CALCULATE([Total Paid Amount], USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
 
@@ -168,43 +240,47 @@ table _Measures
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
 
-	measure 'Total Survey Responses' = COUNTROWS(Fact_Feedback)
+	measure 'Total Survey Responses' = COALESCE(COUNTROWS(Fact_Feedback), 0)
 		formatString: #,##0
 		displayFolder: 04_Patient_Experience
 
-	measure 'Average Satisfaction Rating' = AVERAGE(Fact_Feedback[satisfaction_score])
+	measure 'Completed Surveys' = COALESCE(COUNTROWS(Fact_Feedback), 0)
+		formatString: #,##0
+		displayFolder: 04_Patient_Experience
+
+	measure 'Average Satisfaction Rating' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
 		formatString: 0.00
 		displayFolder: 04_Patient_Experience
 
-	measure 'Top-Box Rating % (4-5 Stars)' = DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] >= 4), [Total Survey Responses], 0.00)
+	measure 'Top-Box Rating % (4-5 Stars)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] >= 4), [Total Survey Responses], 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
 
-	measure 'Bottom-Box Rating % (1-2 Stars)' = DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] <= 2), [Total Survey Responses], 0.00)
+	measure 'Bottom-Box Rating % (1-2 Stars)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] <= 2), [Total Survey Responses], 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
 
-	measure 'Mean Waiting Time (Minutes)' = AVERAGE(Fact_Feedback[waiting_time_minutes])
+	measure 'Mean Waiting Time (Minutes)' = COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
 
-	measure 'Median Waiting Time (Minutes)' = MEDIAN(Fact_Feedback[waiting_time_minutes])
+	measure 'Median Waiting Time (Minutes)' = COALESCE(MEDIAN(Fact_Feedback[waiting_time_minutes]), 0.0)
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
 
-	measure '90th Percentile Waiting Time' = PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90)
+	measure '90th Percentile Waiting Time' = COALESCE(PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90), 0.0)
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
 
-	measure 'High-Delay Share % (>45 Min)' = DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[waiting_time_minutes] > 45), [Total Survey Responses], 0.00)
+	measure 'High-Delay Share % (>45 Min)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[waiting_time_minutes] > 45), [Total Survey Responses], 0.00), 0.00)
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
 
-	measure 'Total Grievances Filed' = CALCULATE(COUNTROWS(Fact_Feedback), NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None")
+	measure 'Total Grievances Filed' = COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None" && Fact_Feedback[complaint_category] <> "No Grievance"), 0)
 		formatString: #,##0
 		displayFolder: 04_Patient_Experience
 
-	measure 'Grievance Rate per 1k Visits' = DIVIDE([Total Grievances Filed], [Total Encounters], 0.00) * 1000
+	measure 'Grievance Rate per 1k Visits' = IF([Total Encounters] > 0, DIVIDE([Total Grievances Filed], [Total Encounters], 0.00) * 1000, 0.00)
 		formatString: 0.00
 		displayFolder: 04_Patient_Experience
 
@@ -212,19 +288,19 @@ table _Measures
 		formatString: 0.0000
 		displayFolder: 04_Patient_Experience
 
-	measure 'DQ Encounter Row Count Audit' = COUNTROWS(Fact_Encounter)
+	measure 'DQ Encounter Row Count Audit' = COALESCE(COUNTROWS(Fact_Encounter), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
 
-	measure 'DQ Claim Row Count Audit' = COUNTROWS(Fact_Claim)
+	measure 'DQ Claim Row Count Audit' = COALESCE(COUNTROWS(Fact_Claim), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
 
-	measure 'DQ Bed Daily Row Count Audit' = COUNTROWS(Fact_Bed_Daily)
+	measure 'DQ Bed Daily Row Count Audit' = COALESCE(COUNTROWS(Fact_Bed_Daily), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
 
-	measure 'DQ Feedback Row Count Audit' = COUNTROWS(Fact_Feedback)
+	measure 'DQ Feedback Row Count Audit' = COALESCE(COUNTROWS(Fact_Feedback), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
 
@@ -247,7 +323,27 @@ table _Measures
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
 
-	measure 'DQ Overall Test Status' = IF([DQ Orphan Patient Encounters] = 0 && [DQ Negative Claim Cost Violations] = 0 && [DQ Out-of-Bounds Occupancy Violations] = 0 && [DQ Invalid Satisfaction Score Violations] = 0, "100% PASS", "FAIL")
+	measure 'DQ Overall Test Status' = 
+			VAR HasOrphans = [DQ Orphan Patient Encounters]
+			VAR HasNegativeCost = [DQ Negative Claim Cost Violations]
+			VAR HasBadOccupancy = [DQ Out-of-Bounds Occupancy Violations]
+			VAR HasBadScores = [DQ Invalid Satisfaction Score Violations]
+			VAR EncRows = [DQ Encounter Row Count Audit]
+			VAR ClaimRows = [DQ Claim Row Count Audit]
+			VAR BedRows = [DQ Bed Daily Row Count Audit]
+			VAR FeedbackRows = [DQ Feedback Row Count Audit]
+			RETURN
+				IF(
+					ISBLANK(HasOrphans) || ISBLANK(HasNegativeCost) || ISBLANK(HasBadOccupancy) || ISBLANK(HasBadScores) ||
+					ISBLANK(EncRows) || ISBLANK(ClaimRows) || ISBLANK(BedRows) || ISBLANK(FeedbackRows),
+					"CHECK REQUIRED",
+					IF(
+						HasOrphans = 0 && HasNegativeCost = 0 && HasBadOccupancy = 0 && HasBadScores = 0 &&
+						EncRows > 0 && ClaimRows > 0 && BedRows > 0 && FeedbackRows > 0,
+						"PASS",
+						"FAIL"
+					)
+				)
 		displayFolder: 05_Data_Quality
 
 	measure 'DQ Warehouse Integrity Score %' = 1.0

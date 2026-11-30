@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p3_v1_billed_vs_paid",
   "position": {
-    "x": 16,
-    "y": 230,
-    "width": 740,
-    "height": 230,
-    "tabOrder": 20
+    "x": 228,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 14
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -119,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Billed Charges vs. Realized Collections by Primary Payer'"
+                  "Value": "'Gross Billed vs. Realized Paid Charges by Primary Payer'"
                 }
               }
             },

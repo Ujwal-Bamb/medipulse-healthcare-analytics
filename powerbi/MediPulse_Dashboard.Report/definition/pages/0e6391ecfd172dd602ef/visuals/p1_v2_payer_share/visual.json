@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p1_v2_payer_share",
   "position": {
-    "x": 768,
-    "y": 230,
-    "width": 496,
-    "height": 230,
-    "tabOrder": 21
+    "x": 752,
+    "y": 188,
+    "width": 512,
+    "height": 250,
+    "tabOrder": 15
   },
   "visual": {
     "visualType": "donutChart",
@@ -40,11 +40,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Gross Billed"
+                  "Property": "Total Billed Amount"
                 }
               },
-              "queryRef": "_Measures.Total Gross Billed",
-              "nativeQueryRef": "Total Gross Billed"
+              "queryRef": "_Measures.Total Billed Amount",
+              "nativeQueryRef": "Total Billed Amount"
             }
           ]
         }
@@ -105,7 +105,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Gross Billed Charges by Primary Insurance Carrier'"
+                  "Value": "'Gross Billed Charges by Primary Payer'"
                 }
               }
             },

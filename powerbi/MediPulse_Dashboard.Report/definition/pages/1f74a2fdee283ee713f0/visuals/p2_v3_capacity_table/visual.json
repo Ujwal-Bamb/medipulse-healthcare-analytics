@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "p2_v3_capacity_table",
   "position": {
-    "x": 16,
-    "y": 472,
-    "width": 740,
-    "height": 232,
-    "tabOrder": 22
+    "x": 228,
+    "y": 446,
+    "width": 512,
+    "height": 258,
+    "tabOrder": 16
   },
   "visual": {
     "visualType": "tableEx",
@@ -14,20 +14,6 @@
       "queryState": {
         "Values": {
           "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dim_Facility"
-                    }
-                  },
-                  "Property": "facility_name"
-                }
-              },
-              "queryRef": "Dim_Facility.facility_name",
-              "nativeQueryRef": "facility_name"
-            },
             {
               "field": {
                 "Column": {
@@ -50,11 +36,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Operational Beds"
+                  "Property": "Total Occupied Bed-Days"
                 }
               },
-              "queryRef": "_Measures.Total Operational Beds",
-              "nativeQueryRef": "Total Operational Beds"
+              "queryRef": "_Measures.Total Occupied Bed-Days",
+              "nativeQueryRef": "Total Occupied Bed-Days"
             },
             {
               "field": {
@@ -64,11 +50,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Occupied Bed Average"
+                  "Property": "Total Available Bed-Days"
                 }
               },
-              "queryRef": "_Measures.Total Occupied Bed Average",
-              "nativeQueryRef": "Total Occupied Bed Average"
+              "queryRef": "_Measures.Total Available Bed-Days",
+              "nativeQueryRef": "Total Available Bed-Days"
             },
             {
               "field": {
@@ -92,11 +78,25 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Bed Congestion Days"
+                  "Property": "Congestion Frequency % (>85%)"
                 }
               },
-              "queryRef": "_Measures.Bed Congestion Days",
-              "nativeQueryRef": "Bed Congestion Days"
+              "queryRef": "_Measures.Congestion Frequency % (>85%)",
+              "nativeQueryRef": "Congestion Frequency % (>85%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Average Available Beds"
+                }
+              },
+              "queryRef": "_Measures.Average Available Beds",
+              "nativeQueryRef": "Average Available Beds"
             }
           ]
         }
@@ -157,7 +157,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Unit Capacity Allocation & Congestion Log'"
+                  "Value": "'Unit Capacity & Congestion Inventory Table'"
                 }
               }
             },
