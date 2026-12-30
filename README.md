@@ -251,7 +251,6 @@ medipulse-healthcare-analytics/
 │   ├── business_requirements.md  # Stakeholder, functional, and non-functional requirements
 │   ├── data_dictionary.md        # Table and column definitions
 │   ├── kpi_dictionary.md         # KPI formulas and grain rules
-│   ├── project_overview.md       # Project scope and overview
 │   ├── source_to_target_mapping.md # ETL lineage mapping
 │   ├── uat_test_cases.md         # User acceptance test cases
 │   └── user_stories.md           # Agile user stories
@@ -262,7 +261,8 @@ medipulse-healthcare-analytics/
 │   ├── 04_healthcare_kpi_business_analysis.ipynb
 │   └── 05_data_validation_postgresql.ipynb
 ├── powerbi/
-│   └── MediPulse_Dashboard.pbip  # PBIR report (6 pages, 147 visuals) and TMDL model (191 measures)
+│   ├── MediPulse_Dashboard.pbip  # PBIR report (6 pages, 147 visuals) and TMDL model (191 measures)
+│   └── README.md                 # Opening and refreshing the PBIP project
 ├── scripts/
 │   ├── etl_clinical.py           # Clinical ETL for conditions, procedures, and medications
 │   ├── validate_entire_model_and_report.py # Read-only TMDL/PBIR validator
