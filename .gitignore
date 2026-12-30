@@ -57,6 +57,7 @@ data/processed/claims_cleaned.csv
 # PBIP files (.pbip, .tmdl, .pbir) are tracked in version control.
 # Local user caches, connection credentials, and manual desktop binaries (.pbix) are ignored.
 **/.pbi/localSettings.json
+**/.pbi/editorSettings.json
 **/.pbi/cache.abf
 *.pbix
 
