@@ -58,7 +58,7 @@ Phase 3A clinical analytics (`2016–2026` default; all-time: **40,636** conditi
 - **Version-controlled BI** using native `PBIP` / `TMDL` / `PBIR` (`27` TMDL tables incl. auto-date tables, **`191` DAX measures**, **`41` relationships** [`35` active, `6` inactive, `0` bidirectional], **`6` pages**, **`147` visuals**, **`36` wired `PageNavigation` links**).
 - **Grain-safe dimensional modeling** with explicit `USERELATIONSHIP` and `CALCULATETABLE` DAX patterns preventing Cartesian blowups and filter-context errors.
 - **Transparent synthetic governance** with deterministic (`seed=42`) bed, department, and survey extensions separated from Synthea EHR/claims records.
-- **Complete technical audit trail** including a verbatim 191-measure DAX catalog and visual-to-measure mapping CSVs.
+- **Clear project documentation** covering project overview, business requirements, KPI formulas, data dictionary, lineage, and UAT scenarios in [`docs/`](docs/).
 
 ---
 
@@ -143,20 +143,20 @@ medipulse-healthcare-analytics/
 │   ├── processed/                     # Cleaned core & clinical CSVs (<50 MB tracked)
 │   └── synthetic_extensions/          # Deterministic (seed=42) bed, dept & survey CSVs
 ├── docs/
-│   ├── clinical_integration_assessment/
-│   ├── data_quality_assessment/
-│   ├── data_dictionary.md
-│   ├── kpi_dictionary.md
-│   └── ...                            # BRD, overview, lineage, user stories, UAT
+│   ├── business_requirements.md       # Stakeholder & functional requirements
+│   ├── data_dictionary.md             # Table & column catalog
+│   ├── kpi_dictionary.md              # Mathematical KPI definitions
+│   ├── project_overview.md            # Executive overview & architecture
+│   ├── source_to_target_mapping.md    # ETL lineage rules
+│   ├── uat_test_cases.md              # User acceptance scenarios
+│   └── user_stories.md                # Agile user stories
 ├── notebooks/                         # 5 ETL, EDA, KPI & SQL validation notebooks
 ├── powerbi/
 │   ├── MediPulse_Dashboard.pbip       # 6-page PBIP project (PBIR + TMDL)
 │   └── 01–04 specification files
-├── reports/
-│   └── complete_project_audit/        # Verbatim DAX catalog, mappings & QA CSVs
-├── scripts/                           # ETL, validator & historical scaffolding scripts
+├── scripts/                           # ETL, validator & scripts guide
 ├── sql/                               # PostgreSQL DDL, DQ checks & business queries
-├── AGENTS.md                          # Data contract & engineering standard
+├── .gitignore
 ├── README.md                          # Project overview, gallery & setup
 └── requirements.txt                   # Python dependencies
 ```
@@ -186,13 +186,12 @@ To regenerate excluded large files (`claims_cleaned.csv`, `claims_transactions_c
 
 ---
 
-## 11. Documentation & Audit Reports
+## 11. Documentation
 
-- **Project Audit:** [`reports/complete_project_audit/MediPulse_Complete_Project_Audit.md`](reports/complete_project_audit/MediPulse_Complete_Project_Audit.md)
-- **Complete 191-Measure DAX Catalog:** [`reports/complete_project_audit/MediPulse_Complete_DAX_Measure_Catalog.md`](reports/complete_project_audit/MediPulse_Complete_DAX_Measure_Catalog.md)
-- **Page 6 Clinical Insights Summary:** [`reports/complete_project_audit/MediPulse_Page6_Clinical_Insights_Summary.md`](reports/complete_project_audit/MediPulse_Page6_Clinical_Insights_Summary.md)
-- **Assessments:** [`docs/data_quality_assessment/`](docs/data_quality_assessment/) · [`docs/clinical_integration_assessment/`](docs/clinical_integration_assessment/)
-- **Scripts Guide:** [`scripts/README.md`](scripts/README.md) · **Governance:** [`AGENTS.md`](AGENTS.md)
+- **Project Overview & Requirements:** [`docs/project_overview.md`](docs/project_overview.md) · [`docs/business_requirements.md`](docs/business_requirements.md)
+- **KPI & Data Dictionaries:** [`docs/kpi_dictionary.md`](docs/kpi_dictionary.md) · [`docs/data_dictionary.md`](docs/data_dictionary.md) · [`docs/source_to_target_mapping.md`](docs/source_to_target_mapping.md)
+- **Stories & UAT:** [`docs/user_stories.md`](docs/user_stories.md) · [`docs/uat_test_cases.md`](docs/uat_test_cases.md)
+- **Guides:** [`data/README.md`](data/README.md) · [`scripts/README.md`](scripts/README.md) · [`powerbi/`](powerbi/)
 
 ---
 
