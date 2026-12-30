@@ -20,8 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROC_DIR = ROOT / "data" / "processed"
-OUT_DOC_DIR = ROOT / "docs" / "clinical_integration_assessment"
-OUT_DOC_DIR.mkdir(parents=True, exist_ok=True)
+PROC_DIR.mkdir(parents=True, exist_ok=True)
 
 # Explicit SNOMED-CT code sets verified across all 265 distinct codes in conditions.csv
 SOCIAL_FINDING_CODES = {
@@ -284,7 +283,7 @@ def main() -> None:
         "missing_reason_rows": int((med["reason_code"] == "").sum()),
     }
 
-    (OUT_DOC_DIR / "phase3a_etl_dq_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (PROC_DIR / "clinical_etl_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
