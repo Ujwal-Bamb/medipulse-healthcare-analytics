@@ -1,0 +1,15 @@
+# MediPulse Power BI Dashboard Impact Assessment
+
+This maps the 5 current Power BI report pages (`119` visuals, `18` tables, `149` measures) against actual source-data completeness and limitations.
+
+| Page | Visual / KPI | Backing Source / Measure | Data Quality Issue / Caveat | Recommendation |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Executive Overview** | `Total Encounters`, `Unique Patients`, `Avg. Patient Age`, `Inpatient Admissions` | `Fact_Encounter`, `Dim_Patient` | Solid source completeness; `2016–2026` default (`48,397` enc, `1,042` pat, `420` inp) vs all-time (`64,849`, `1,119`, `829`). | **Retain** — keep explicit `Default 2016–2026` label. |
+| **1. Executive Overview** | `Total Billed Amount`, `Total Paid Amount` | `Fact_Claim` (`Card Total Billed/Paid`) | Complete in source; USD formatting uses `displayUnits=1M` to avoid `,,MM` under `en-IN` culture. | **Retain** — verify `$133.44M` in Desktop. |
+| **2. Hospital Operations** | `Bed Occupancy Rate`, `Available Beds`, `Total Bed Capacity`, `Bed Occupancy Trend`, `Bed Utilization by Facility` | `fact_bed_daily.csv` (`3 / 798` facs, `5 / 6` bed depts) | Only **3 facilities** (`0.4%` of orgs) and **`DEP_OBGYN` omitted**. `N/A` correctly shown for unmonitored facilities. | **Retain with disclaimer** — never imply network-wide bed coverage. |
+| **2. Hospital Operations** | `30-Day Readmission Rate` | `Fact_Encounter` (`Card Acute 30-Day Return`) | `5.66%` (`6/106` in `2024–2026`) / `13.45%` (`111/825` all-time) — small cohort sensitivity. | **Retain** — keep denominator & window disclosed. |
+| **3. Revenue Cycle** | `Claim Denial Rate` (`0.00%`), `Outstanding Amount` (`$0`), `Net Collection Ratio` (`100%`) | `Fact_Claim` (Synthea baseline) | Synthea has `0` denied claims and `$0.00` billed-vs-paid gap. | **Retain with explicit Synthea disclaimer** (already added). |
+| **3. Revenue Cycle** | `Claims Summary by Payer` | `Total Billed/Paid Amount (USD)` | Under `en-IN` culture, raw numeric currency uses lakh/crore grouping; display-only US-comma measures fix rendering while preserving numeric sort. | **Retain** — verify `$133,440,149.27` in Desktop. |
+| **3. Revenue Cycle** | `Claims Volume vs. Avg. Claim Value` | `Fact_Claim` + `Dim_Payer` | Solid `7`-payer grain, zero transaction double-counting. | **Retain** — inspect Medicaid/UHC label spacing in Desktop. |
+| **4. Patient Experience** | All KPIs, Trends, Distributions, Scatter, Table | `fact_feedback.csv` (`6,500` rows, `513 / 798` facs, `2023–2026`) | Synthetic extension (`seed=42`), no free-text comments; `2.5–4.5` truncated dept axis disclosed. | **Retain** — clearly labeled synthetic surveys. |
+| **5. Data Quality Audit** | `Overall DQ Status`, `Integrity Status`, `Coverage Status`, 8-check table, 798-ID donut, Domain bars, 11-col Audit table | All 4 fact tables + `DQ_*` catalog tables | `203,751` audited records, `0` violations, `0` orphans, `REVIEW REQUIRED` for coverage. Donut needs Desktop **Refresh** to reload `"Missing Bed & Survey"` (`211`, `26.44%`). | **Retain** — best-practice governance page. |

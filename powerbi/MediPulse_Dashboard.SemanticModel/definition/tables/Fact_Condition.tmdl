@@ -1,0 +1,115 @@
+table Fact_Condition
+	lineageTag: 16429cd1-f0a8-4e7b-9345-409ce85d26ec
+
+	column condition_id
+		dataType: string
+		isKey
+		lineageTag: cfbc6b0c-e207-4047-8dc6-56f8b11a35e2
+		summarizeBy: none
+		sourceColumn: condition_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7611b01a-edce-4a32-a666-a9f37764ff35
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: f8147585-09a0-429d-965f-fbb37150d5b0
+		summarizeBy: none
+		sourceColumn: stop_date
+
+		variation Variation
+			isDefault
+			relationship: 6774a0f1-5756-4ee7-824b-710205310251
+			defaultHierarchy: LocalDateTable_25277d35-4312-4c81-a53e-615a5b7aca9b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 4343a73f-f8f6-4a61-b2ff-e90a544ffc60
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_id
+		dataType: string
+		isHidden
+		lineageTag: d7dacc28-f987-4226-9abb-17e3c016f832
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_system
+		dataType: string
+		lineageTag: 06eea83d-ff2b-4377-81fc-e361db7139b1
+		summarizeBy: none
+		sourceColumn: code_system
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_code
+		dataType: string
+		lineageTag: bfcfcf65-1b36-4d48-9b7f-7b2cf1328700
+		summarizeBy: none
+		sourceColumn: condition_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_description
+		dataType: string
+		lineageTag: a62867a8-68bc-45db-a016-f238d0c35da6
+		summarizeBy: none
+		sourceColumn: condition_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column condition_category
+		dataType: string
+		lineageTag: 032bc2b0-11d2-4edc-9a43-bf1d509d4fca
+		summarizeBy: none
+		sourceColumn: condition_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_clinical_disorder
+		dataType: boolean
+		lineageTag: f752aecd-e653-47c3-af4d-2b9a512177eb
+		summarizeBy: none
+		sourceColumn: is_clinical_disorder
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ongoing
+		dataType: boolean
+		lineageTag: 6c2ed5ba-aaf2-4ed6-b3e0-1953961a08cd
+		summarizeBy: none
+		sourceColumn: is_ongoing
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Condition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\conditions_clinical.csv"), [Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"condition_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"patient_id", type text}, {"encounter_id", type text}, {"code_system", type text}, {"condition_code", type text}, {"condition_description", type text}, {"condition_category", type text}, {"is_clinical_disorder", type logical}, {"is_ongoing", type logical}})
+				in
+				    SetTypes
+

@@ -1,93 +1,181 @@
 table Dim_Patient
+	lineageTag: c8ba3e44-d133-48d6-a96c-2ad55f0fe41a
 
 	column patient_id
 		dataType: string
 		isKey
+		lineageTag: 239dc322-9b3b-4c0d-b5bb-82b8b43d7a72
+		summarizeBy: none
 		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column birth_date
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: 7d8eb40f-a153-4911-8dad-6e02c859643d
+		summarizeBy: none
 		sourceColumn: birth_date
+
+		variation Variation
+			isDefault
+			relationship: 93c9f880-bffe-48c1-aef3-d87064430ad6
+			defaultHierarchy: LocalDateTable_63d95d4e-0867-49e3-a546-7cd1abc3fa3e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column death_date
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: 9459fd66-8ee6-4179-b11c-8abf1f9f5ff4
+		summarizeBy: none
 		sourceColumn: death_date
+
+		variation Variation
+			isDefault
+			relationship: bc97fb7c-213f-44b1-95fa-fd8cc49e1974
+			defaultHierarchy: LocalDateTable_808d391d-153b-41da-a0ee-29678659ae2e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_deceased
 		dataType: int64
 		formatString: 0
+		lineageTag: 82595cee-e126-4275-a641-b994947c17a6
+		summarizeBy: sum
 		sourceColumn: is_deceased
+
+		annotation SummarizationSetBy = Automatic
 
 	column gender
 		dataType: string
+		lineageTag: 8aad84b1-3426-4054-bfdd-67d7f7d02927
+		summarizeBy: none
 		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
 
 	column race
 		dataType: string
+		lineageTag: d4f51187-fc4d-409d-bf74-cfcecc0acb89
+		summarizeBy: none
 		sourceColumn: race
+
+		annotation SummarizationSetBy = Automatic
 
 	column ethnicity
 		dataType: string
+		lineageTag: 05ed7aa6-48b7-4678-80f6-b75155b060c3
+		summarizeBy: none
 		sourceColumn: ethnicity
+
+		annotation SummarizationSetBy = Automatic
 
 	column age
 		dataType: int64
 		formatString: 0
+		lineageTag: 482cb9db-4e2e-4c3e-ba5c-806385d6a425
+		summarizeBy: sum
 		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
 
 	column age_group
 		dataType: string
+		lineageTag: 47047031-734d-49cf-989f-5379165c0764
+		summarizeBy: none
 		sourceColumn: age_group
+
+		annotation SummarizationSetBy = Automatic
 
 	column city
 		dataType: string
+		lineageTag: e4c96e54-db40-4c52-9745-03a23dd7667b
+		summarizeBy: none
 		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
 
 	column state
 		dataType: string
+		lineageTag: f7354b1d-3d86-426a-be0d-8ec0e5f6be2b
+		summarizeBy: none
 		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
 
 	column county
 		dataType: string
+		lineageTag: 2b665184-7bcb-421b-acf4-b1e7eaf37816
+		summarizeBy: none
 		sourceColumn: county
+
+		annotation SummarizationSetBy = Automatic
 
 	column zip_code
 		dataType: string
+		lineageTag: 5dcc54e9-3bc2-4b21-9ffc-c5e11fccac64
+		summarizeBy: none
 		sourceColumn: zip_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column latitude
 		dataType: double
+		lineageTag: 3f91b006-634c-4bb9-906c-b650b6979f54
+		summarizeBy: sum
 		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
 
 	column longitude
 		dataType: double
+		lineageTag: b6ffd0f5-ac60-449a-a966-1acd32151e88
+		summarizeBy: sum
 		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
 
 	column total_healthcare_expenses
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 51ea3c5f-7384-46d3-9a60-290c37606760
+		summarizeBy: sum
 		sourceColumn: total_healthcare_expenses
+
+		annotation SummarizationSetBy = Automatic
 
 	column total_healthcare_coverage
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 01bc26c4-8a9b-4c4f-a09a-df0c2777f066
+		summarizeBy: sum
 		sourceColumn: total_healthcare_coverage
+
+		annotation SummarizationSetBy = Automatic
 
 	column annual_income
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 04c725b4-1f03-4f5a-a1a2-8b2bd7223997
+		summarizeBy: sum
 		sourceColumn: annual_income
+
+		annotation SummarizationSetBy = Automatic
 
 	partition Dim_Patient = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\patients_cleaned.csv"), [Delimiter=",", Columns=38, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "birth_date", "death_date", "is_deceased", "gender", "race", "ethnicity", "age", "age_group", "CITY", "STATE", "COUNTY", "ZIP", "LAT", "LON", "HEALTHCARE_EXPENSES", "HEALTHCARE_COVERAGE", "INCOME"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "patient_id"}, {"CITY", "city"}, {"STATE", "state"}, {"COUNTY", "county"}, {"ZIP", "zip_code"}, {"LAT", "latitude"}, {"LON", "longitude"}, {"HEALTHCARE_EXPENSES", "total_healthcare_expenses"}, {"HEALTHCARE_COVERAGE", "total_healthcare_coverage"}, {"INCOME", "annual_income"}}),
-			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"patient_id", type text}, {"birth_date", type date}, {"death_date", type date}, {"is_deceased", Int64.Type}, {"gender", type text}, {"race", type text}, {"ethnicity", type text}, {"age", Int64.Type}, {"age_group", type text}, {"city", type text}, {"state", type text}, {"county", type text}, {"zip_code", type text}, {"latitude", type number}, {"longitude", type number}, {"total_healthcare_expenses", Currency.Type}, {"total_healthcare_coverage", Currency.Type}, {"annual_income", Currency.Type}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\patients_cleaned.csv"), [Delimiter=",", Columns=38, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "birth_date", "death_date", "is_deceased", "gender", "race", "ethnicity", "age", "age_group", "CITY", "STATE", "COUNTY", "ZIP", "LAT", "LON", "HEALTHCARE_EXPENSES", "HEALTHCARE_COVERAGE", "INCOME"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "patient_id"}, {"CITY", "city"}, {"STATE", "state"}, {"COUNTY", "county"}, {"ZIP", "zip_code"}, {"LAT", "latitude"}, {"LON", "longitude"}, {"HEALTHCARE_EXPENSES", "total_healthcare_expenses"}, {"HEALTHCARE_COVERAGE", "total_healthcare_coverage"}, {"INCOME", "annual_income"}}),
+				    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"patient_id", type text}, {"birth_date", type date}, {"death_date", type date}, {"is_deceased", Int64.Type}, {"gender", type text}, {"race", type text}, {"ethnicity", type text}, {"age", Int64.Type}, {"age_group", type text}, {"city", type text}, {"state", type text}, {"county", type text}, {"zip_code", type text}, {"latitude", type number}, {"longitude", type number}, {"total_healthcare_expenses", Currency.Type}, {"total_healthcare_coverage", Currency.Type}, {"annual_income", Currency.Type}})
+				in
+				    SetTypes
+

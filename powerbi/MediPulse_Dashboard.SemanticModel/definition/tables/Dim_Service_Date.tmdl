@@ -1,0 +1,50 @@
+table Dim_Service_Date
+	lineageTag: 3a56ff76-8be3-4c30-aa02-27de3fbec0ec
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: de143d11-fdba-48ec-af7a-620cbfdf3dc6
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f85f0b0-09fe-444d-bc9a-35e872868dc4
+		sourceColumn: Year
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: b68b26c4-da05-4b03-8484-8d2c475bccc1
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Sort'
+
+	column 'Year Month Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: c3ce4da6-2978-4d37-8007-8516b854902f
+		sourceColumn: Year Month Sort
+
+	partition Dim_Service_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(1917, 10, 9),
+				    EndDate = #date(2026, 11, 30),
+				    DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    SetDateType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(SetDateType, "Year", each Date.Year([Date]), Int64.Type),
+				    AddYearMonth = Table.AddColumn(AddYear, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year Month Sort", each [Year] * 100 + Date.Month([Date]), Int64.Type)
+				in
+				    AddYearMonthSort
+

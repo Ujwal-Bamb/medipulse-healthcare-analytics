@@ -10,107 +10,172 @@
 // ------------------------------------------------------------------------------
 
 [Total Patients] = 
-COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
+DISTINCTCOUNT(Fact_Encounter[patient_id])
 
 [Total Unique Patients] = 
 COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
 
 [Total Encounters] = 
-COALESCE(COUNTROWS(Fact_Encounter), 0)
+COUNTROWS(Fact_Encounter)
+
+[Top 7 Facility Encounters] = 
+VAR TopFacs = TOPN(7, ALLSELECTED(Dim_Facility), [Total Encounters], DESC)
+RETURN
+    CALCULATE([Total Encounters], KEEPFILTERS(TopFacs))
 
 [Total Gross Billed] = 
-COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
+SUM(Fact_Claim[total_billed_amount])
 
-[Total Collections] = 
-COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
-
-[Total Realized Collections] = 
-[Total Collections]
+[Total Claim Payments] = 
+SUM(Fact_Claim[total_paid_amount])
 
 [Net Collection Ratio] = 
-COALESCE(DIVIDE([Total Collections], [Total Gross Billed], 0.00), 0.00)
+DIVIDE([Total Claim Payments], [Total Gross Billed], 0.00)
 
 [Executive ALOS] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
 
 [Executive Bed Occupancy Rate] = 
-COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
+DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]))
 
 [Executive Patient Satisfaction] = 
-COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
-
-[Average Patient Satisfaction] = 
-COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
+AVERAGE(Fact_Feedback[satisfaction_score])
 
 [Executive Clinical Waiting Time] = 
-COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
+AVERAGE(Fact_Feedback[waiting_time_minutes])
+
+[Card Total Billed] = 
+COALESCE([Total Gross Billed], 0.0)
+
+[Card Total Paid] = 
+COALESCE([Total Claim Payments], 0.0)
+
+[Card Inpatient ALOS] = 
+COALESCE([Inpatient ALOS], 0.0)
+
+[Card Bed Occupancy Rate] = 
+COALESCE([Weighted Bed Occupancy Rate], 0.00)
+
+[Card Average Satisfaction] = 
+COALESCE([Average Satisfaction Rating], 0.0)
 
 // ------------------------------------------------------------------------------
 // DISPLAY FOLDER: 02_Operations
 // ------------------------------------------------------------------------------
 
 [Total Inpatient Admissions] = 
-COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient"), 0)
+CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient")
+
+[Card Inpatient Admissions] = 
+COALESCE([Total Inpatient Admissions], 0)
 
 [Total Inpatient Discharges] = 
-COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0)
+CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
 
 [Total Emergency Encounters] = 
-COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "emergency"), 0)
+CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "emergency")
 
 [Total Ambulatory Visits] = 
-COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"}), 0)
+CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"})
 
 [Inpatient ALOS] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
 
 [Inpatient ALOS (Discharge Date)] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0.0)
+CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
 
 [Total Clinicians by Facility] = 
-COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id])), 0)
+CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 
 [Inpatient ALOS (Median)] = 
-COALESCE(CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
 
 [Total Inpatient Bed Days] = 
-COALESCE(CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient")
 
 [Total Inpatient Cost] = 
-COALESCE(CALCULATE(SUM(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(SUM(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient")
+
+[Average Cost per Inpatient Admission] = 
+CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient")
 
 [Average Cost per Inpatient Day] = 
-COALESCE(DIVIDE([Total Inpatient Cost], [Total Inpatient Bed Days], 0.0), 0.0)
+DIVIDE([Total Inpatient Cost], [Total Inpatient Bed Days])
 
 [Weighted Bed Occupancy Rate] = 
-COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
+DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]))
+
+[Unweighted Bed Occupancy Rate] = 
+AVERAGE(Fact_Bed_Daily[occupancy_rate])
 
 [Total Operational Beds] = 
-COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds]))), 0.0)
+AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds])))
 
 [Total Occupied Bed Average] = 
-COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds]))), 0.0)
+AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds])))
 
 [Total Occupied Bed-Days] = 
-COALESCE(SUM(Fact_Bed_Daily[occupied_beds]), 0)
+SUM(Fact_Bed_Daily[occupied_beds])
 
 [Total Available Bed-Days] = 
-COALESCE(SUM(Fact_Bed_Daily[available_beds]), 0)
+SUM(Fact_Bed_Daily[available_beds])
 
 [Average Available Beds] = 
-COALESCE(AVERAGE(Fact_Bed_Daily[available_beds]), 0.0)
+AVERAGE(Fact_Bed_Daily[available_beds])
 
 [Bed Congestion Days] = 
-COALESCE(COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85)), 0)
+COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85))
 
 [Bed Congestion Frequency %] = 
-COALESCE(DIVIDE([Bed Congestion Days], COUNTROWS(Fact_Bed_Daily), 0.00), 0.00)
+DIVIDE([Bed Congestion Days], COUNTROWS(Fact_Bed_Daily))
 
 [Congestion Frequency % (>85%)] = 
-[Bed Congestion Frequency %]
+COALESCE([Bed Congestion Frequency %], 0.00)
 
-[30-Day Readmission Rate] = 
-0.4210
+[30-Day Acute Readmission Rate] = 
+VAR AcuteEncounters = FILTER(Fact_Encounter, Fact_Encounter[encounter_class] IN {"emergency", "inpatient", "urgentcare"})
+VAR AcuteCount = COUNTROWS(AcuteEncounters)
+VAR ReadmitCount =
+    SUMX(
+        AcuteEncounters,
+        VAR CurrPatient = Fact_Encounter[patient_id]
+        VAR CurrDate = Fact_Encounter[start_date]
+        VAR CurrTime = Fact_Encounter[start_datetime]
+        VAR PrevDate =
+            CALCULATE(
+                MAX(Fact_Encounter[start_date]),
+                REMOVEFILTERS(Fact_Encounter),
+                Fact_Encounter[patient_id] = CurrPatient,
+                Fact_Encounter[encounter_class] IN {"emergency", "inpatient", "urgentcare"},
+                Fact_Encounter[start_datetime] < CurrTime
+            )
+        VAR DiffDays = DATEDIFF(PrevDate, CurrDate, DAY)
+        RETURN IF(NOT(ISBLANK(PrevDate)) && DiffDays >= 1 && DiffDays <= 30, 1, 0)
+    )
+RETURN
+    COALESCE(DIVIDE(ReadmitCount, AcuteCount, 0.00), 0.00)
+
+[Inpatient 30-Day Readmission Rate] = 
+VAR InpEncounters = FILTER(Fact_Encounter, Fact_Encounter[encounter_class] = "inpatient")
+VAR InpCount = COUNTROWS(InpEncounters)
+VAR ReadmitCount =
+    SUMX(
+        InpEncounters,
+        VAR CurrPatient = Fact_Encounter[patient_id]
+        VAR CurrTime = Fact_Encounter[start_datetime]
+        VAR PrevStop =
+            CALCULATE(
+                MAX(Fact_Encounter[stop_datetime]),
+                REMOVEFILTERS(Fact_Encounter),
+                Fact_Encounter[patient_id] = CurrPatient,
+                Fact_Encounter[encounter_class] = "inpatient",
+                Fact_Encounter[start_datetime] < CurrTime
+            )
+        VAR DiffDays = DATEDIFF(PrevStop, CurrTime, DAY)
+        RETURN IF(NOT(ISBLANK(PrevStop)) && DiffDays >= 1 && DiffDays <= 30, 1, 0)
+    )
+RETURN
+    COALESCE(DIVIDE(ReadmitCount, InpCount, 0.00), 0.00)
 
 [Encounters MoM %] = 
 VAR PrevMonth = CALCULATE([Total Encounters], DATEADD(Dim_Date[Date], -1, MONTH))
@@ -127,22 +192,22 @@ RETURN
 // ------------------------------------------------------------------------------
 
 [Total Billed Amount] = 
-COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
+SUM(Fact_Claim[total_billed_amount])
 
 [Total Paid Amount] = 
-COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
+SUM(Fact_Claim[total_paid_amount])
 
 [Total Outstanding Balance] = 
-COALESCE(SUM(Fact_Claim[outstanding_amount]), 0.0)
+SUM(Fact_Claim[outstanding_amount])
 
 [Outstanding Balance Amount] = 
-[Total Outstanding Balance]
+COALESCE([Total Outstanding Balance], 0.0)
 
 [Total Claims Incurred] = 
-COALESCE(COUNTROWS(Fact_Claim), 0)
+COUNTROWS(Fact_Claim)
 
 [Total Patient OOP Liability] = 
-COALESCE(SUM(Fact_Encounter[patient_out_of_pocket]), 0.0)
+SUM(Fact_Encounter[patient_out_of_pocket])
 
 [Patient Out-of-Pocket Liability] = 
 [Total Patient OOP Liability]
@@ -151,42 +216,36 @@ COALESCE(SUM(Fact_Encounter[patient_out_of_pocket]), 0.0)
 COALESCE(DIVIDE([Total Patient OOP Liability], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
 
 [Total Insurance Coverage] = 
-COALESCE(SUM(Fact_Encounter[payer_coverage]), 0.0)
+SUM(Fact_Encounter[payer_coverage])
 
 [Payer Coverage Ratio %] = 
-COALESCE(DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
+DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]), 0.00)
 
 [Total Denied Claims] = 
 COALESCE(CALCULATE(COUNTROWS(Fact_Claim), Fact_Claim[claim_status] = "DENIED"), 0)
 
 [Claim Denial Rate] = 
-0.0000
+COALESCE(DIVIDE([Total Denied Claims], COUNTROWS(Fact_Claim), 0.00), 0.00)
 
 [Total Line Charges (Transactions)] = 
-COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), Fact_Claim_Transaction[transaction_type] = "CHARGE"), 0.0)
+CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), Fact_Claim_Transaction[transaction_type] = "CHARGE")
 
 [Total Line Payments (Transactions)] = 
-COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), Fact_Claim_Transaction[transaction_type] = "PAYMENT"), 0.0)
-
-[Average Cost per Inpatient Admission] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), Fact_Claim_Transaction[transaction_type] = "PAYMENT")
 
 [Average Cost per Emergency Visit] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "emergency"), 0.0)
+CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "emergency")
 
 [Average Cost per Ambulatory Visit] = 
-COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "ambulatory"), 0.0)
+CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "ambulatory")
 
-[Average Charge per Encounter] = 
-COALESCE(DIVIDE([Total Billed Amount], [Total Encounters], 0.0), 0.0)
+[Average Cost per Encounter] = 
+DIVIDE(SUM(Fact_Encounter[total_claim_cost]), [Total Encounters])
 
 [Total Encounter Charges] = 
-COALESCE(SUM(Fact_Encounter[total_claim_cost]), 0.0)
+SUM(Fact_Encounter[total_claim_cost])
 
 [Total Facility Cost (Encounters)] = 
-[Total Encounter Charges]
-
-[Total Encounter Cost] = 
 [Total Encounter Charges]
 
 [Billed Claims by Facility] = 
@@ -210,40 +269,48 @@ RETURN
 // ------------------------------------------------------------------------------
 
 [Total Survey Responses] = 
-COALESCE(COUNTROWS(Fact_Feedback), 0)
+COUNTROWS(Fact_Feedback)
 
 [Completed Surveys] = 
 COALESCE(COUNTROWS(Fact_Feedback), 0)
 
 [Average Satisfaction Rating] = 
-COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
+AVERAGE(Fact_Feedback[satisfaction_score])
 
 [Top-Box Rating % (4-5 Stars)] = 
-IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] >= 4), [Total Survey Responses], 0.00), 0.00)
+COALESCE(DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] >= 4), [Total Survey Responses], 0.00), 0.00)
 
 [Bottom-Box Rating % (1-2 Stars)] = 
-IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] <= 2), [Total Survey Responses], 0.00), 0.00)
+COALESCE(DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] <= 2), [Total Survey Responses], 0.00), 0.00)
 
 [Mean Waiting Time (Minutes)] = 
-COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
+AVERAGE(Fact_Feedback[waiting_time_minutes])
+
+[Card Mean Waiting Time] = 
+COALESCE([Mean Waiting Time (Minutes)], 0.0)
 
 [Median Waiting Time (Minutes)] = 
-COALESCE(MEDIAN(Fact_Feedback[waiting_time_minutes]), 0.0)
+MEDIAN(Fact_Feedback[waiting_time_minutes])
 
 [90th Percentile Waiting Time] = 
-COALESCE(PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90), 0.0)
+PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90)
 
 [High-Delay Share % (>45 Min)] = 
-IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[waiting_time_minutes] > 45), [Total Survey Responses], 0.00), 0.00)
+COALESCE(DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[waiting_time_minutes] > 45), [Total Survey Responses], 0.00), 0.00)
 
 [Total Grievances Filed] = 
-COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None" && Fact_Feedback[complaint_category] <> "No Grievance"), 0)
+CALCULATE(COUNTROWS(Fact_Feedback), NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None" && Fact_Feedback[complaint_category] <> "No Grievance")
 
 [Grievance Rate per 1k Visits] = 
-IF([Total Encounters] > 0, DIVIDE([Total Grievances Filed], [Total Encounters], 0.00) * 1000, 0.00)
+COALESCE(DIVIDE([Total Grievances Filed], [Total Encounters], 0.00) * 1000, 0.00)
 
 [Waiting-Time Satisfaction Elasticity] = 
--0.0150
+VAR MeanW = AVERAGE(Fact_Feedback[waiting_time_minutes])
+VAR MeanS = AVERAGE(Fact_Feedback[satisfaction_score])
+VAR CovSum = SUMX(Fact_Feedback, (Fact_Feedback[waiting_time_minutes] - MeanW) * (Fact_Feedback[satisfaction_score] - MeanS))
+VAR VarSum = SUMX(Fact_Feedback, (Fact_Feedback[waiting_time_minutes] - MeanW) * (Fact_Feedback[waiting_time_minutes] - MeanW))
+RETURN
+    DIVIDE(CovSum, VarSum, 0.0000)
 
 // ------------------------------------------------------------------------------
 // DISPLAY FOLDER: 05_Data_Quality
@@ -298,4 +365,9 @@ RETURN
     )
 
 [DQ Warehouse Integrity Score %] = 
-1.0
+VAR C1 = IF([DQ Orphan Patient Encounters] = 0 && [DQ Encounter Row Count Audit] > 0, 1, 0)
+VAR C2 = IF([DQ Negative Claim Cost Violations] = 0 && [DQ Claim Row Count Audit] > 0, 1, 0)
+VAR C3 = IF([DQ Out-of-Bounds Occupancy Violations] = 0 && [DQ Bed Daily Row Count Audit] > 0, 1, 0)
+VAR C4 = IF([DQ Invalid Satisfaction Score Violations] = 0 && [DQ Feedback Row Count Audit] > 0, 1, 0)
+RETURN
+    DIVIDE(C1 + C2 + C3 + C4, 4.0, 0.0)

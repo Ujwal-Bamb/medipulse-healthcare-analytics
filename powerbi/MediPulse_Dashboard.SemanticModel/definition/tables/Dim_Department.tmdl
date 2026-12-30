@@ -1,28 +1,40 @@
 table Dim_Department
+	lineageTag: d073f066-4b1d-4af6-b173-aef1a21ed650
 
 	column department_id
 		dataType: string
 		isKey
+		lineageTag: a64cd690-c99c-4626-84db-7012a93f4c88
 		sourceColumn: department_id
 
 	column department_name
 		dataType: string
+		lineageTag: 4a473aea-7688-4247-88c4-1f5cd5e12d40
 		sourceColumn: department_name
 
 	column division
 		dataType: string
+		lineageTag: 6d590866-ae66-45f4-a071-3b5e599e1892
 		sourceColumn: division
 
 	column has_beds
 		dataType: boolean
+		lineageTag: 5d48fe89-18a7-486f-b370-9fb2d444d5e4
 		sourceColumn: has_beds
+
+	column department_short_name
+		dataType: string
+		lineageTag: d20edc9f-ca7c-44cb-9042-c7233e8a8141
+		sourceColumn: department_short_name
 
 	partition Dim_Department = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\departments.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"department_id", type text}, {"department_name", type text}, {"division", type text}, {"has_beds", type logical}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\departments.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"department_id", type text}, {"department_name", type text}, {"division", type text}, {"has_beds", type logical}}),
+				    AddShortName = Table.AddColumn(SetTypes, "department_short_name", each if [department_id] = "DEP_CARDIOLOGY" then "Cardiology" else if [department_id] = "DEP_SURGERY" then "General Surgery" else if [department_id] = "DEP_INPATIENT" then "Internal Medicine" else if [department_id] = "DEP_ICU" then "ICU" else if [department_id] = "DEP_PEDIATRICS" then "Pediatrics" else if [department_id] = "DEP_EMERGENCY" then "Emergency" else if [department_id] = "DEP_OBGYN" then "OB/GYN" else if [department_id] = "DEP_ORTHOPEDICS" then "Orthopedics" else if [department_id] = "DEP_ONCOLOGY" then "Oncology" else if [department_id] = "DEP_AMBULATORY" then "Primary Care" else [department_name], type text)
+				in
+				    AddShortName
+

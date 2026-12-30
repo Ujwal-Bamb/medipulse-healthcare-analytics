@@ -1,0 +1,31 @@
+table DQ_Domain_Catalog
+	lineageTag: 76f0ba87-144d-44ec-9c51-ee14cb1c681b
+
+	column DomainName
+		dataType: string
+		lineageTag: cfcdbfad-8050-4c22-b21e-0b8681db38c8
+		sourceColumn: DomainName
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: adb6a2f9-0b70-4147-9030-401987fa2899
+		sourceColumn: SortOrder
+
+	partition DQ_Domain_Catalog = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [DomainName = text, SortOrder = Int64.Type],
+				        {
+				            {"Encounter Coverage", 1},
+				            {"Bed Data Coverage", 2},
+				            {"Survey Coverage", 3}
+				        }
+				    )
+				in
+				    Source
+

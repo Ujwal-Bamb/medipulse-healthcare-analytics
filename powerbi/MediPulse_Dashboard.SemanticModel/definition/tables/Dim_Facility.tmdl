@@ -1,42 +1,57 @@
 table Dim_Facility
+	lineageTag: 53385e09-3478-46b5-aaad-6beac07047ea
 
 	column facility_id
 		dataType: string
 		isKey
+		lineageTag: a66b5bd4-eb84-4b50-96eb-9bb7044fff98
 		sourceColumn: facility_id
 
 	column facility_name
 		dataType: string
+		lineageTag: 4926f339-9fbd-4910-95ee-309c150da890
 		sourceColumn: facility_name
 
 	column city
 		dataType: string
+		lineageTag: 5973f451-25b6-408f-a178-bc34f856cc82
 		sourceColumn: city
 
 	column state
 		dataType: string
+		lineageTag: 82a12e92-5b0b-47d8-b04f-73ed3cb73c62
 		sourceColumn: state
 
 	column zip_code
 		dataType: string
+		lineageTag: 3d2c50e4-98b2-444b-aea0-bec1e35d0f44
 		sourceColumn: zip_code
 
 	column latitude
 		dataType: double
+		lineageTag: 8117d839-8698-40f4-97f7-0fc7d41d86ce
 		sourceColumn: latitude
 
 	column longitude
 		dataType: double
+		lineageTag: 2b0a4070-1e7b-4c94-90a5-e255d470cb3f
 		sourceColumn: longitude
+
+	column facility_id_short
+		dataType: string
+		lineageTag: 61b737f1-5ee1-4b02-a965-590980a499a6
+		sourceColumn: facility_id_short
 
 	partition Dim_Facility = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\organizations_cleaned.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "CITY", "STATE", "ZIP", "LAT", "LON"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "facility_id"}, {"NAME", "facility_name"}, {"CITY", "city"}, {"STATE", "state"}, {"ZIP", "zip_code"}, {"LAT", "latitude"}, {"LON", "longitude"}}),
-			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"facility_id", type text}, {"facility_name", type text}, {"city", type text}, {"state", type text}, {"zip_code", type text}, {"latitude", type number}, {"longitude", type number}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\organizations_cleaned.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "CITY", "STATE", "ZIP", "LAT", "LON"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "facility_id"}, {"NAME", "facility_name"}, {"CITY", "city"}, {"STATE", "state"}, {"ZIP", "zip_code"}, {"LAT", "latitude"}, {"LON", "longitude"}}),
+				    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"facility_id", type text}, {"facility_name", type text}, {"city", type text}, {"state", type text}, {"zip_code", type text}, {"latitude", type number}, {"longitude", type number}}),
+				    AddShortId = Table.AddColumn(SetTypes, "facility_id_short", each Text.Start([facility_id], 8), type text)
+				in
+				    AddShortId
+

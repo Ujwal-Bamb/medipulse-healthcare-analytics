@@ -1,47 +1,72 @@
 table Dim_Payer
+	lineageTag: 82932436-b5cd-40f9-83d8-73d517537446
 
 	column payer_id
 		dataType: string
 		isKey
+		lineageTag: b50dd296-abb0-451b-902e-13c65d25246b
 		sourceColumn: payer_id
 
 	column payer_name
 		dataType: string
+		lineageTag: 553f753d-f51c-437d-b949-91b2f673b03b
 		sourceColumn: payer_name
 
 	column ownership_type
 		dataType: string
+		lineageTag: 6c58fe24-b262-46aa-86af-5954b871eacd
 		sourceColumn: ownership_type
 
 	column total_amount_covered
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 2bb90477-7479-46ef-8033-9d93be4f88a9
 		sourceColumn: total_amount_covered
 
 	column total_amount_uncovered
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 4d9fcbc1-9794-4a08-9824-0007b2876c53
 		sourceColumn: total_amount_uncovered
 
 	column total_payer_revenue
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: ae33a3b1-6bbe-4492-98a9-986449224cd0
 		sourceColumn: total_payer_revenue
 
 	column unique_covered_members
 		dataType: int64
 		formatString: #,##0
+		lineageTag: d57ab276-0592-4ace-b547-140c3f04c723
 		sourceColumn: unique_covered_members
+
+	column payer_group_top6
+		dataType: string
+		lineageTag: e8e59bc1-5e92-4832-8347-b1a52bd803e8
+		sourceColumn: payer_group_top6
+		sortByColumn: payer_group_top6_sort
+
+	column payer_group_top6_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e26b4750-b118-46ea-9441-01cf03ab7092
+		sourceColumn: payer_group_top6_sort
 
 	partition Dim_Payer = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\payers_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "OWNERSHIP", "AMOUNT_COVERED", "AMOUNT_UNCOVERED", "REVENUE", "UNIQUE_CUSTOMERS"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "payer_id"}, {"NAME", "payer_name"}, {"OWNERSHIP", "ownership_type"}, {"AMOUNT_COVERED", "total_amount_covered"}, {"AMOUNT_UNCOVERED", "total_amount_uncovered"}, {"REVENUE", "total_payer_revenue"}, {"UNIQUE_CUSTOMERS", "unique_covered_members"}}),
-			    ReplaceNoInsurance = Table.ReplaceValue(RenameColumns, "NO_INSURANCE", "Self-Pay / Uninsured", Replacer.ReplaceText, {"payer_name"}),
-			    SetTypes = Table.TransformColumnTypes(ReplaceNoInsurance, {{"payer_id", type text}, {"payer_name", type text}, {"ownership_type", type text}, {"total_amount_covered", Currency.Type}, {"total_amount_uncovered", Currency.Type}, {"total_payer_revenue", Currency.Type}, {"unique_covered_members", Int64.Type}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\payers_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "NAME", "OWNERSHIP", "AMOUNT_COVERED", "AMOUNT_UNCOVERED", "REVENUE", "UNIQUE_CUSTOMERS"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "payer_id"}, {"NAME", "payer_name"}, {"OWNERSHIP", "ownership_type"}, {"AMOUNT_COVERED", "total_amount_covered"}, {"AMOUNT_UNCOVERED", "total_amount_uncovered"}, {"REVENUE", "total_payer_revenue"}, {"UNIQUE_CUSTOMERS", "unique_covered_members"}}),
+				    ReplaceNoInsurance = Table.ReplaceValue(RenameColumns, "NO_INSURANCE", "Self-Pay / Uninsured", Replacer.ReplaceText, {"payer_name"}),
+				    ReplaceNoInsuranceOwn = Table.ReplaceValue(ReplaceNoInsurance, "NO_INSURANCE", "Self-Pay", Replacer.ReplaceText, {"ownership_type"}),
+				    AddTop6Group = Table.AddColumn(ReplaceNoInsuranceOwn, "payer_group_top6", each if List.Contains({"Medicare", "Humana", "Medicaid", "Blue Cross Blue Shield", "UnitedHealthcare", "Self-Pay / Uninsured"}, [payer_name]) then [payer_name] else "Other Commercial & Dual Plans", type text),
+				    AddTop6Sort = Table.AddColumn(AddTop6Group, "payer_group_top6_sort", each if [payer_group_top6] = "Medicare" then 1 else if [payer_group_top6] = "Humana" then 2 else if [payer_group_top6] = "Medicaid" then 3 else if [payer_group_top6] = "Blue Cross Blue Shield" then 4 else if [payer_group_top6] = "UnitedHealthcare" then 5 else if [payer_group_top6] = "Self-Pay / Uninsured" then 6 else 7, Int64.Type),
+				    SetTypes = Table.TransformColumnTypes(AddTop6Sort, {{"payer_id", type text}, {"payer_name", type text}, {"ownership_type", type text}, {"total_amount_covered", Currency.Type}, {"total_amount_uncovered", Currency.Type}, {"total_payer_revenue", Currency.Type}, {"unique_covered_members", Int64.Type}, {"payer_group_top6", type text}, {"payer_group_top6_sort", Int64.Type}})
+				in
+				    SetTypes
+

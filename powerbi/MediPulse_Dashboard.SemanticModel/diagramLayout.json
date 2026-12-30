@@ -7,7 +7,260 @@
         "x": 0,
         "y": 0
       },
-      "nodes": [],
+      "nodes": [
+        {
+          "location": {
+            "x": 2456.0421558571411,
+            "y": 824.61762010060625
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1114.3829650130117,
+            "y": 888.69812695846258
+          },
+          "nodeIndex": "Dim_Date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1462.9151630715189,
+            "y": 1154.4703884383227
+          },
+          "nodeIndex": "Dim_Department",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1432.0491669511212,
+            "y": 618.23368455973537
+          },
+          "nodeIndex": "Dim_Facility",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2222.0421558571411,
+            "y": 1482.2399839902594
+          },
+          "nodeIndex": "Dim_Operations_Date",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 833.54298284216657,
+            "y": 1243.0841574028186
+          },
+          "nodeIndex": "Dim_Patient",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 1509.9975976015296
+          },
+          "nodeIndex": "Dim_Payer",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1145.9317117187891,
+            "y": 305.27574423751457
+          },
+          "nodeIndex": "Dim_Provider",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 567.8159039027413,
+            "y": 362.86102502406447
+          },
+          "nodeIndex": "Dim_Service_Date",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2081.2544725232847,
+            "y": 785.9895798783931
+          },
+          "nodeIndex": "Dim_Survey_Date",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2740.0421558571411,
+            "y": 910.61762010060625
+          },
+          "nodeIndex": "DQ_Check_Catalog",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3024.0421558571411,
+            "y": 910.61762010060625
+          },
+          "nodeIndex": "DQ_Coverage_Bucket",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3308.0421558571411,
+            "y": 910.61762010060625
+          },
+          "nodeIndex": "DQ_Domain_Catalog",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1932.0448005697751,
+            "y": 1290.4435863709459
+          },
+          "nodeIndex": "Fact_Bed_Daily",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 626.55019773385925,
+            "y": 889.76078072863947
+          },
+          "nodeIndex": "Fact_Claim",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.77448494605278,
+            "y": 1158.1023100101388
+          },
+          "nodeIndex": "Fact_Claim_Transaction",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1118.6326932770919,
+            "y": -50
+          },
+          "nodeIndex": "Fact_Condition",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 856.924252256404,
+            "y": 535.3729202108052
+          },
+          "nodeIndex": "Fact_Encounter",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1791.2429120354282,
+            "y": 933.71413377654346
+          },
+          "nodeIndex": "Fact_Feedback",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 543.66323850961351,
+            "y": 1532.9259893432277
+          },
+          "nodeIndex": "Fact_Medication",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 834.36684475882112,
+            "y": 1599.2352402012125
+          },
+          "nodeIndex": "Fact_Procedure",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
       "name": "All tables",
       "zoomValue": 100,
       "pinKeyFieldsToTop": false,

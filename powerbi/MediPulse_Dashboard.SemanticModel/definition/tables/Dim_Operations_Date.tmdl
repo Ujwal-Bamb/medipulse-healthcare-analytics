@@ -1,0 +1,100 @@
+table Dim_Operations_Date
+	lineageTag: 78c7b46b-2f99-4c7e-90ad-9924d0557b74
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: b95448be-3417-4b78-84f5-c2de0841e8af
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 960ea940-3f58-4ab4-9ceb-750383d05951
+		sourceColumn: Year
+
+	column 'Quarter Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: cc102163-7239-4485-a5ab-9e3b3c6a695c
+		sourceColumn: Quarter Number
+
+	column Quarter
+		dataType: string
+		lineageTag: 393e20e8-2857-4d3b-9372-8f49424c894a
+		sourceColumn: Quarter
+		sortByColumn: 'Quarter Number'
+
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: cf675936-7be3-4303-bf26-a19a5746f1a7
+		sourceColumn: Year Quarter
+		sortByColumn: 'Year Quarter Sort'
+
+	column 'Year Quarter Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64043c2c-a955-4e46-8622-2d9946ed84b8
+		sourceColumn: Year Quarter Sort
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: cd27976c-5ab6-427d-9fdd-4d69141fe2dc
+		sourceColumn: Month Number
+
+	column Month
+		dataType: string
+		lineageTag: f872ff55-954e-40ba-a321-2602362f6bb5
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Short'
+		dataType: string
+		lineageTag: 14a2d2b8-9f8f-450f-8160-bcc64fed3b63
+		sourceColumn: Month Short
+		sortByColumn: 'Month Number'
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: d2fbec3c-4720-4d68-a7be-8547738eb68c
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Sort'
+
+	column 'Year Month Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: ec252a14-65ac-4f37-bc1b-fce578b207b6
+		sourceColumn: Year Month Sort
+
+	partition Dim_Operations_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(1931, 9, 27),
+				    EndDate = #date(2026, 11, 30),
+				    DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    SetDateType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(SetDateType, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddYear, "Quarter Number", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarterName = Table.AddColumn(AddQuarter, "Quarter", each "Q" & Text.From([Quarter Number]), type text),
+				    AddYearQuarter = Table.AddColumn(AddQuarterName, "Year Quarter", each Text.From([Year]) & "-Q" & Text.From([Quarter Number]), type text),
+				    AddMonthNum = Table.AddColumn(AddYearQuarter, "Month Number", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNum, "Month", each Date.MonthName([Date]), type text),
+				    AddMonthShort = Table.AddColumn(AddMonthName, "Month Short", each Date.ToText([Date], "MMM"), type text),
+				    AddYearMonth = Table.AddColumn(AddMonthShort, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year Month Sort", each [Year] * 100 + [Month Number], Int64.Type),
+				    AddYearQuarterSort = Table.AddColumn(AddYearMonthSort, "Year Quarter Sort", each [Year] * 10 + [Quarter Number], Int64.Type)
+				in
+				    AddYearQuarterSort
+

@@ -1,0 +1,86 @@
+{
+  "PASS": [
+    {
+      "check": "PK Dim_Patient unique",
+      "detail": "1119/1119"
+    },
+    {
+      "check": "PK Fact_Encounter unique",
+      "detail": "64849/64849"
+    },
+    {
+      "check": "PK Dim_Payer unique",
+      "detail": "10/10"
+    },
+    {
+      "check": "Conditions row reconciliation",
+      "detail": "40636 rows"
+    },
+    {
+      "check": "Conditions classification completeness",
+      "detail": "0 nulls"
+    },
+    {
+      "check": "Conditions boolean consistency",
+      "detail": "100% consistent"
+    },
+    {
+      "check": "Conditions FK integrity",
+      "detail": "0 orphan patient/encounter keys"
+    },
+    {
+      "check": "Procedures row & cost reconciliation",
+      "detail": "180579 rows, $167,550,180.25"
+    },
+    {
+      "check": "Procedures FK integrity",
+      "detail": "0 orphans, 0 negative costs"
+    },
+    {
+      "check": "Medications row & cost reconciliation",
+      "detail": "51578 rows, $165,503,646.73"
+    },
+    {
+      "check": "Medications FK integrity",
+      "detail": "0 orphans, 0 negative costs"
+    },
+    {
+      "check": "Medications outlier profile",
+      "detail": "77 rows >$100k = $126,915,873.09"
+    },
+    {
+      "check": "en-IN culture preserved",
+      "detail": "culture=en-IN"
+    },
+    {
+      "check": "No observations table imported",
+      "detail": "Deferred"
+    },
+    {
+      "check": "No 6th report page created",
+      "detail": "5 pages"
+    },
+    {
+      "check": "No bidirectional relationships",
+      "detail": "All single-direction"
+    },
+    {
+      "check": "DQ violation integration",
+      "detail": "Integrated into DQ Total Violation Count & DQ Record Integrity Status"
+    },
+    {
+      "check": "Existing 5-page PBIR report unchanged",
+      "detail": "Byte-identical to pre-Phase3A backup"
+    }
+  ],
+  "FAIL": [],
+  "NOT_TESTED": [
+    "Live DAX query evaluation inside Analysis Services engine (requires Power BI Desktop refresh)"
+  ],
+  "REQUIRES_MANUAL_DESKTOP_QA": [
+    "Open powerbi/MediPulse_Dashboard.pbip in Power BI Desktop and click Refresh",
+    "Verify Fact_Condition, Fact_Procedure, Fact_Medication load with 0 conversion errors",
+    "Verify 06_Clinical_Insights and updated 05_Data_Quality measures evaluate cleanly",
+    "Verify existing 5 pages, USD formatting, scatter labels, date slicers, and DQ donut"
+  ]
+}

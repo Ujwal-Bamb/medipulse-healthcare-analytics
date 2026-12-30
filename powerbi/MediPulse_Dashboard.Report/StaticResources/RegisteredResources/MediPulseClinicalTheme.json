@@ -1,0 +1,42 @@
+{
+  "name": "MediPulseClinicalTheme",
+  "dataColors": [
+    "#0F9D91",
+    "#2855A6",
+    "#0F2742",
+    "#4B8BF5",
+    "#F59E0B",
+    "#64748B",
+    "#16B8A8",
+    "#DC4444"
+  ],
+  "foreground": "#0F2742",
+  "foregroundNeutralSecondary": "#64748B",
+  "background": "#FFFFFF",
+  "tableAccent": "#0F9D91",
+  "good": "#0F9D91",
+  "neutral": "#E5A000",
+  "bad": "#DC4444",
+  "textClasses": {
+    "callout": {
+      "fontSize": 22,
+      "fontFace": "Segoe UI Bold",
+      "color": "#0F2742"
+    },
+    "title": {
+      "fontSize": 10.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2742"
+    },
+    "header": {
+      "fontSize": 9.5,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2742"
+    },
+    "label": {
+      "fontSize": 8.5,
+      "fontFace": "Segoe UI",
+      "color": "#64748B"
+    }
+  }
+}

@@ -1,102 +1,155 @@
 table Fact_Encounter
+	lineageTag: 169fd333-5422-4414-99f9-4a1d0cc423f1
 
 	column encounter_id
 		dataType: string
 		isKey
+		lineageTag: b5ec0fc3-2a64-48a7-a783-f597f6ea47f9
 		sourceColumn: encounter_id
 
 	column patient_id
 		dataType: string
+		lineageTag: a844b509-c5ea-47b0-936e-ac52d2342fbe
 		sourceColumn: patient_id
 
 	column facility_id
 		dataType: string
+		lineageTag: d360373e-848c-45f2-bf7e-ac66a78093dd
 		sourceColumn: facility_id
 
 	column provider_id
 		dataType: string
+		lineageTag: f6c1e4b1-5402-4445-9cfa-f7f1884f4478
 		sourceColumn: provider_id
 
 	column payer_id
 		dataType: string
+		lineageTag: d4a530f4-8e18-41eb-96b6-e9176d8be82a
 		sourceColumn: payer_id
 
 	column department_id
 		dataType: string
+		lineageTag: 8a0c2cf9-a275-4ade-8eb1-3cdfca27b804
 		sourceColumn: department_id
 
 	column start_date
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: 5719188e-fcb8-4e81-9854-700021ee1cc3
+		summarizeBy: none
 		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column stop_date
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: 856fe856-a39c-46be-a150-f3fffe9bfd66
+		summarizeBy: none
 		sourceColumn: stop_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column start_datetime
 		dataType: dateTime
+		lineageTag: 4fff81f7-cc12-4b3f-b530-f7c25cbdce46
 		sourceColumn: start_datetime
 
 	column stop_datetime
 		dataType: dateTime
+		lineageTag: b2a23486-04be-45bd-b6d8-757adde3d926
 		sourceColumn: stop_datetime
 
 	column encounter_class
 		dataType: string
+		lineageTag: 910d1fe4-6061-44ac-ad4c-04cabb7002a0
 		sourceColumn: encounter_class
 
 	column encounter_code
 		dataType: string
+		lineageTag: 89fe784d-15eb-4417-84be-8bf0d1a18da8
 		sourceColumn: encounter_code
 
 	column encounter_description
 		dataType: string
+		lineageTag: c61d5f94-3079-4ba6-8201-3ced049c4ef3
 		sourceColumn: encounter_description
 
 	column base_encounter_cost
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: aafac9f1-c327-41df-81c6-cc6c73bffe6a
 		sourceColumn: base_encounter_cost
 
 	column total_claim_cost
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 9ccbaf10-6329-47ab-96a0-25630c4e64c9
 		sourceColumn: total_claim_cost
 
 	column payer_coverage
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 9d19c999-9f09-4693-9675-ae4096d0310d
 		sourceColumn: payer_coverage
 
 	column patient_out_of_pocket
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 59e0b65c-5b84-4cca-88ef-c0017fc34346
 		sourceColumn: patient_out_of_pocket
 
 	column length_of_stay_hours
 		dataType: double
+		lineageTag: c2e715f5-ffc2-47c6-8880-24cc7df79d61
 		sourceColumn: length_of_stay_hours
 
 	column length_of_stay_days
 		dataType: double
 		formatString: 0.00
+		lineageTag: 6321853f-e2ca-4f24-889a-99f54fa93c24
 		sourceColumn: length_of_stay_days
+
+	column encounter_class_group
+		dataType: string
+		lineageTag: a68ea256-b28d-46e5-8f46-22f322dddb00
+		sourceColumn: encounter_class_group
+		sortByColumn: encounter_class_group_sort
+
+	column encounter_class_group_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 090c66d7-9bff-41c7-9a63-f2053db4ef34
+		sourceColumn: encounter_class_group_sort
+
+	column encounter_class_short
+		dataType: string
+		lineageTag: b7b8ae0d-693d-4a14-9031-4480163e6c86
+		sourceColumn: encounter_class_short
+		sortByColumn: encounter_class_group_sort
 
 	partition Fact_Encounter = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\encounters_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    DeptMapSource = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\encounter_department_mapping.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    DeptMapPromote = Table.PromoteHeaders(DeptMapSource, [PromoteAllScalars=true]),
-			    MergeDept = Table.NestedJoin(PromoteHeaders, {"Id"}, DeptMapPromote, {"encounter_id"}, "DeptMap", JoinKind.LeftOuter),
-			    ExpandDept = Table.ExpandTableColumn(MergeDept, "DeptMap", {"department_id"}, {"department_id"}),
-			    SelectColumns = Table.SelectColumns(ExpandDept, {"Id", "PATIENT", "ORGANIZATION", "PROVIDER", "PAYER", "department_id", "encounter_date", "start_datetime", "stop_datetime", "encounter_class", "CODE", "DESCRIPTION", "BASE_ENCOUNTER_COST", "TOTAL_CLAIM_COST", "PAYER_COVERAGE", "patient_out_of_pocket", "length_of_stay_hours", "length_of_stay_days"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "encounter_id"}, {"PATIENT", "patient_id"}, {"ORGANIZATION", "facility_id"}, {"PROVIDER", "provider_id"}, {"PAYER", "payer_id"}, {"encounter_date", "start_date"}, {"CODE", "encounter_code"}, {"DESCRIPTION", "encounter_description"}, {"BASE_ENCOUNTER_COST", "base_encounter_cost"}, {"TOTAL_CLAIM_COST", "total_claim_cost"}, {"PAYER_COVERAGE", "payer_coverage"}}),
-			    AddStopDate = Table.AddColumn(RenameColumns, "stop_date", each Date.From(DateTimeZone.From([stop_datetime])), type date),
-			    SetTypes = Table.TransformColumnTypes(AddStopDate, {{"encounter_id", type text}, {"patient_id", type text}, {"facility_id", type text}, {"provider_id", type text}, {"payer_id", type text}, {"department_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"start_datetime", type datetimezone}, {"stop_datetime", type datetimezone}, {"encounter_class", type text}, {"encounter_code", type text}, {"encounter_description", type text}, {"base_encounter_cost", Currency.Type}, {"total_claim_cost", Currency.Type}, {"payer_coverage", Currency.Type}, {"patient_out_of_pocket", Currency.Type}, {"length_of_stay_hours", type number}, {"length_of_stay_days", type number}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\encounters_cleaned.csv"), [Delimiter=",", Columns=22, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    DeptMapSource = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\encounter_department_mapping.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    DeptMapPromote = Table.PromoteHeaders(DeptMapSource, [PromoteAllScalars=true]),
+				    MergeDept = Table.NestedJoin(PromoteHeaders, {"Id"}, DeptMapPromote, {"encounter_id"}, "DeptMap", JoinKind.LeftOuter),
+				    ExpandDept = Table.ExpandTableColumn(MergeDept, "DeptMap", {"department_id"}, {"department_id"}),
+				    SelectColumns = Table.SelectColumns(ExpandDept, {"Id", "PATIENT", "ORGANIZATION", "PROVIDER", "PAYER", "department_id", "encounter_date", "start_datetime", "stop_datetime", "encounter_class", "CODE", "DESCRIPTION", "BASE_ENCOUNTER_COST", "TOTAL_CLAIM_COST", "PAYER_COVERAGE", "patient_out_of_pocket", "length_of_stay_hours", "length_of_stay_days"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "encounter_id"}, {"PATIENT", "patient_id"}, {"ORGANIZATION", "facility_id"}, {"PROVIDER", "provider_id"}, {"PAYER", "payer_id"}, {"encounter_date", "start_date"}, {"CODE", "encounter_code"}, {"DESCRIPTION", "encounter_description"}, {"BASE_ENCOUNTER_COST", "base_encounter_cost"}, {"TOTAL_CLAIM_COST", "total_claim_cost"}, {"PAYER_COVERAGE", "payer_coverage"}}),
+				    AddStopDate = Table.AddColumn(RenameColumns, "stop_date", each Date.From(DateTimeZone.From([stop_datetime])), type date),
+				    AddClassGroup = Table.AddColumn(AddStopDate, "encounter_class_group", each if [encounter_class] = "ambulatory" then "Ambulatory" else if [encounter_class] = "wellness" then "Wellness" else if [encounter_class] = "outpatient" then "Outpatient" else if [encounter_class] = "urgentcare" then "Urgent Care" else if [encounter_class] = "emergency" then "Emergency" else if [encounter_class] = "inpatient" then "Inpatient" else "Other (Home/SNF/Hospice/Virtual)", type text),
+				    AddClassGroupSort = Table.AddColumn(AddClassGroup, "encounter_class_group_sort", each if [encounter_class] = "ambulatory" then 1 else if [encounter_class] = "wellness" then 2 else if [encounter_class] = "outpatient" then 3 else if [encounter_class] = "urgentcare" then 4 else if [encounter_class] = "emergency" then 5 else if [encounter_class] = "inpatient" then 6 else 7, Int64.Type),
+				    SetTypes = Table.TransformColumnTypes(AddClassGroupSort, {{"encounter_id", type text}, {"patient_id", type text}, {"facility_id", type text}, {"provider_id", type text}, {"payer_id", type text}, {"department_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"start_datetime", type datetimezone}, {"stop_datetime", type datetimezone}, {"encounter_class", type text}, {"encounter_code", type text}, {"encounter_description", type text}, {"base_encounter_cost", Currency.Type}, {"total_claim_cost", Currency.Type}, {"payer_coverage", Currency.Type}, {"patient_out_of_pocket", Currency.Type}, {"length_of_stay_hours", type number}, {"length_of_stay_days", type number}, {"encounter_class_group", type text}, {"encounter_class_group_sort", Int64.Type}}),
+				    AddClassShort = Table.AddColumn(SetTypes, "encounter_class_short", each if [encounter_class_group_sort] = 7 then "Other" else [encounter_class_group], type text)
+				in
+				    AddClassShort
+

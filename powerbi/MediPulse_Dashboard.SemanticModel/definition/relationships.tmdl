@@ -88,3 +88,88 @@ relationship Fact_Claim_Fact_Claim_Transaction
 	isActive: false
 	fromColumn: Fact_Claim_Transaction.claim_id
 	toColumn: Fact_Claim.claim_id
+
+relationship Dim_Operations_Date_Fact_Bed_Daily
+	fromColumn: Fact_Bed_Daily.date_id
+	toColumn: Dim_Operations_Date.Date
+
+relationship Dim_Service_Date_Fact_Claim
+	fromColumn: Fact_Claim.service_date
+	toColumn: Dim_Service_Date.Date
+
+relationship Dim_Service_Date_Fact_Encounter
+	fromColumn: Fact_Encounter.start_date
+	toColumn: Dim_Service_Date.Date
+
+relationship Dim_Survey_Date_Fact_Feedback
+	fromColumn: Fact_Feedback.feedback_date
+	toColumn: Dim_Survey_Date.Date
+
+relationship Dim_Date_Fact_Condition
+	fromColumn: Fact_Condition.start_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Patient_Fact_Condition
+	fromColumn: Fact_Condition.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Fact_Encounter_Fact_Condition
+	isActive: false
+	fromColumn: Fact_Condition.encounter_id
+	toColumn: Fact_Encounter.encounter_id
+
+relationship Dim_Date_Fact_Procedure
+	fromColumn: Fact_Procedure.start_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Patient_Fact_Procedure
+	fromColumn: Fact_Procedure.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Fact_Encounter_Fact_Procedure
+	isActive: false
+	fromColumn: Fact_Procedure.encounter_id
+	toColumn: Fact_Encounter.encounter_id
+
+relationship Dim_Date_Fact_Medication
+	fromColumn: Fact_Medication.start_date
+	toColumn: Dim_Date.Date
+
+relationship Dim_Patient_Fact_Medication
+	fromColumn: Fact_Medication.patient_id
+	toColumn: Dim_Patient.patient_id
+
+relationship Dim_Payer_Fact_Medication
+	fromColumn: Fact_Medication.payer_id
+	toColumn: Dim_Payer.payer_id
+
+relationship Fact_Encounter_Fact_Medication
+	isActive: false
+	fromColumn: Fact_Medication.encounter_id
+	toColumn: Fact_Encounter.encounter_id
+
+relationship 93c9f880-bffe-48c1-aef3-d87064430ad6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Patient.birth_date
+	toColumn: LocalDateTable_63d95d4e-0867-49e3-a546-7cd1abc3fa3e.Date
+
+relationship bc97fb7c-213f-44b1-95fa-fd8cc49e1974
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Patient.death_date
+	toColumn: LocalDateTable_808d391d-153b-41da-a0ee-29678659ae2e.Date
+
+relationship 6774a0f1-5756-4ee7-824b-710205310251
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Condition.stop_date
+	toColumn: LocalDateTable_25277d35-4312-4c81-a53e-615a5b7aca9b.Date
+
+relationship 76c06adc-b35b-4393-884f-64f6a35f6719
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Procedure.stop_date
+	toColumn: LocalDateTable_ae4a592e-e2bb-47af-905e-446547acf457.Date
+
+relationship 9e7ff877-2169-4c0d-80cd-18bdf36388d2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Medication.stop_date
+	toColumn: LocalDateTable_99c63624-c559-4ad1-8b3e-8b02db618120.Date
+

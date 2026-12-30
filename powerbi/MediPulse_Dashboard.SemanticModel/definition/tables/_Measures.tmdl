@@ -1,364 +1,1465 @@
 table _Measures
+	lineageTag: d6b099e0-e7ba-47e4-b1d1-32d5ae380ebc
 
-	measure 'Total Patients' = COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
+	measure 'Total Patients' = DISTINCTCOUNT(Fact_Encounter[patient_id])
 		formatString: #,##0
 		displayFolder: 01_Executive
+		lineageTag: 66a85127-040e-4e7a-a925-737e0543455b
 
 	measure 'Total Unique Patients' = COALESCE(DISTINCTCOUNT(Fact_Encounter[patient_id]), 0)
 		formatString: #,##0
 		displayFolder: 01_Executive
+		lineageTag: 6ad5a93d-8d7f-452e-ac81-bea723e2ae5c
 
-	measure 'Total Encounters' = COALESCE(COUNTROWS(Fact_Encounter), 0)
+	measure 'Total Encounters' = COUNTROWS(Fact_Encounter)
 		formatString: #,##0
 		displayFolder: 01_Executive
+		lineageTag: 1f6cfe83-6c85-4e4b-bd91-a2474a124f69
 
-	measure 'Total Gross Billed' = COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
+	measure 'Top 7 Facility Encounters' =
+			VAR TopFacs = TOPN(7, ALLSELECTED(Dim_Facility), [Total Encounters], DESC)
+			RETURN
+				CALCULATE([Total Encounters], KEEPFILTERS(TopFacs))
+		formatString: #,##0
+		displayFolder: 01_Executive
+		lineageTag: 9897d676-ae70-4671-8c2a-c8ed0bdf219b
+
+	measure 'Total Gross Billed' = CALCULATE(SUM(Fact_Claim[total_billed_amount]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 01_Executive
+		lineageTag: b639932e-0059-47f0-8f5b-8356f37ba305
 
-	measure 'Total Collections' = COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
+	measure 'Total Claim Payments' = CALCULATE(SUM(Fact_Claim[total_paid_amount]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 01_Executive
+		lineageTag: dbc31ba5-20b5-48c8-ab7d-c48919473ef6
 
-	measure 'Total Realized Collections' = [Total Collections]
-		formatString: $#,##0.00
-		displayFolder: 01_Executive
-
-	measure 'Net Collection Ratio' = COALESCE(DIVIDE([Total Collections], [Total Gross Billed], 0.00), 0.00)
+	measure 'Net Collection Ratio' = DIVIDE([Total Claim Payments], [Total Gross Billed])
 		formatString: 0.00%
 		displayFolder: 01_Executive
+		lineageTag: ff0cf646-c8bf-4dfc-8f78-be7320cee083
 
-	measure 'Executive ALOS' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Card Net Collection Ratio' =
+			VAR Ratio = [Net Collection Ratio]
+			RETURN
+				IF(ISBLANK(Ratio), "N/A", FORMAT(Ratio, "0.00%"))
+		displayFolder: 01_Executive
+		lineageTag: 0cb2785b-be3c-4f89-af4a-2b7197442019
+
+	measure 'Executive ALOS' = CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
 		formatString: 0.00
 		displayFolder: 01_Executive
+		lineageTag: b1d88417-7209-46b8-9b66-4da7c776e7e3
 
-	measure 'Executive Bed Occupancy Rate' = COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
+	measure 'Executive Bed Occupancy Rate' =
+			VAR Avail = SUM(Fact_Bed_Daily[available_beds])
+			RETURN
+				IF(COUNTROWS(Fact_Bed_Daily) > 0 && Avail > 0, DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), Avail), BLANK())
 		formatString: 0.00%
 		displayFolder: 01_Executive
+		lineageTag: 01760ea6-0d47-4fd9-95ec-617f2dbcecc6
 
-	measure 'Executive Patient Satisfaction' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
+	measure 'Executive Patient Satisfaction' = AVERAGE(Fact_Feedback[satisfaction_score])
 		formatString: 0.00
 		displayFolder: 01_Executive
+		lineageTag: 5a4592e7-d2d7-45d2-9482-3b89680f6bd0
 
-	measure 'Average Patient Satisfaction' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
-		formatString: 0.00
-		displayFolder: 01_Executive
-
-	measure 'Executive Clinical Waiting Time' = COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
+	measure 'Executive Clinical Waiting Time' = AVERAGE(Fact_Feedback[waiting_time_minutes])
 		formatString: 0.0
 		displayFolder: 01_Executive
+		lineageTag: 300fc8c7-ed0d-4f7a-b793-17ebd3fec321
 
-	measure 'Total Inpatient Admissions' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient"), 0)
+	measure 'Card Total Billed' = COALESCE([Total Gross Billed], 0.0)
+		formatString: $#,##0.00
+		displayFolder: 01_Executive
+		lineageTag: f641b9bd-d3d0-4e44-82a9-35b82bf8d2bf
+
+	measure 'Card Total Paid' = COALESCE([Total Claim Payments], 0.0)
+		formatString: $#,##0.00
+		displayFolder: 01_Executive
+		lineageTag: 59f7463a-10db-4af7-b172-82c4216bd46c
+
+	measure 'Card Inpatient ALOS' =
+			VAR Val = [Inpatient ALOS]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "0.00"))
+		displayFolder: 01_Executive
+		lineageTag: 1640c7c1-8301-4b32-8c29-41f214d85712
+
+	measure 'Weighted Bed Occupancy Display' =
+			VAR BedRows = COUNTROWS(Fact_Bed_Daily)
+			VAR Avail = SUM(Fact_Bed_Daily[available_beds])
+			RETURN
+				IF(BedRows > 0 && Avail > 0, FORMAT(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), Avail), "0.00%"), "N/A")
+		displayFolder: 01_Executive
+		lineageTag: 7f111adc-6ac5-42c4-94f6-cb3096a36dfe
+
+	measure 'Card Bed Occupancy Rate' = [Weighted Bed Occupancy Display]
+		displayFolder: 01_Executive
+		lineageTag: 493c2e0a-1027-4829-b7d8-e3a2c385e774
+
+	measure 'Card Average Satisfaction' =
+			VAR Val = [Average Satisfaction Rating]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "0.00"))
+		displayFolder: 01_Executive
+		lineageTag: 0bfbc1df-beb7-4718-a99d-aafc20536412
+
+	measure 'Total Inpatient Admissions' =
+			IF(
+				ISFILTERED(Dim_Operations_Date),
+				CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))),
+				CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			)
 		formatString: #,##0
 		displayFolder: 02_Operations
+		lineageTag: 974e915b-16b7-4b7c-be80-069849d70527
 
-	measure 'Total Inpatient Discharges' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0)
+	measure 'Card Inpatient Admissions' = COALESCE([Total Inpatient Admissions], 0)
 		formatString: #,##0
 		displayFolder: 02_Operations
+		lineageTag: 9f0de31a-7684-47c6-a22c-473f6b75395d
 
-	measure 'Total Emergency Encounters' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] = "emergency"), 0)
+	measure 'Total Inpatient Discharges' = CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
 		formatString: #,##0
 		displayFolder: 02_Operations
+		lineageTag: 2bb7a31c-3186-4fb5-8378-0b2d25b28ce7
 
-	measure 'Total Ambulatory Visits' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"}), 0)
+	measure 'Total Emergency Encounters' = CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[encounter_class] = "emergency"))
 		formatString: #,##0
 		displayFolder: 02_Operations
+		lineageTag: 48d8a0e4-9f46-4d27-882f-453f2d4bd96d
 
-	measure 'Inpatient ALOS' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Total Ambulatory Visits' = CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[encounter_class] IN {"ambulatory", "outpatient", "wellness"}))
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: 12b9fd07-eb4a-4bc4-8aec-b2efce2c8bab
+
+	measure 'Inpatient ALOS' =
+			IF(
+				ISFILTERED(Dim_Operations_Date),
+				CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))),
+				CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			)
 		formatString: 0.00
 		displayFolder: 02_Operations
+		lineageTag: 9bba078c-f851-4c08-959f-cdb4abfd3595
 
-	measure 'Inpatient ALOS (Discharge Date)' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient", USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date])), 0.0)
+	measure 'Inpatient ALOS (Discharge Date)' = CALCULATE(AVERAGE(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), USERELATIONSHIP(Fact_Encounter[stop_date], Dim_Date[Date]))
 		formatString: 0.00
 		displayFolder: 02_Operations
+		lineageTag: 3094c939-9a06-47e5-ac36-e490e7efe804
 
-	measure 'Total Clinicians by Facility' = COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id])), 0)
+	measure 'Total Clinicians by Facility' = CALCULATE(DISTINCTCOUNT(Dim_Provider[provider_id]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: #,##0
 		displayFolder: 02_Operations
+		lineageTag: a042033a-9258-4dd4-858e-a4eaefe38d1d
 
-	measure 'Inpatient ALOS (Median)' = COALESCE(CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Inpatient ALOS (Median)' = CALCULATE(MEDIAN(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
 		formatString: 0.00
 		displayFolder: 02_Operations
+		lineageTag: e2f251db-2357-4421-9f03-659b841c793a
 
-	measure 'Total Inpatient Bed Days' = COALESCE(CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Total Inpatient Bed Days' =
+			IF(
+				ISFILTERED(Dim_Operations_Date),
+				CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))),
+				CALCULATE(SUM(Fact_Encounter[length_of_stay_days]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			)
 		formatString: #,##0.0
 		displayFolder: 02_Operations
+		lineageTag: a5cf30e9-bc17-4dda-b1b0-6fd1c1a49b0e
 
-	measure 'Total Inpatient Cost' = COALESCE(CALCULATE(SUM(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Total Inpatient Cost' =
+			IF(
+				ISFILTERED(Dim_Operations_Date),
+				CALCULATE(SUM(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))),
+				CALCULATE(SUM(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			)
 		formatString: $#,##0.00
 		displayFolder: 02_Operations
+		lineageTag: e8ed7095-329d-44f7-9837-86890677ce6f
 
-	measure 'Average Cost per Inpatient Day' = COALESCE(DIVIDE([Total Inpatient Cost], [Total Inpatient Bed Days], 0.0), 0.0)
+	measure 'Average Cost per Inpatient Admission' =
+			IF(
+				ISFILTERED(Dim_Operations_Date),
+				CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"), KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))),
+				CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			)
 		formatString: $#,##0.00
 		displayFolder: 02_Operations
+		lineageTag: e2e3097e-e9c7-431a-a81b-dd05cab38893
 
-	measure 'Weighted Bed Occupancy Rate' = COALESCE(DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), SUM(Fact_Bed_Daily[available_beds]), 0.00), 0.00)
+	measure 'Average Cost per Inpatient Day' = DIVIDE([Total Inpatient Cost], [Total Inpatient Bed Days])
+		formatString: $#,##0.00
+		displayFolder: 02_Operations
+		lineageTag: 4ce7a059-593b-48aa-b73c-067b1505f05f
+
+	measure 'Weighted Bed Occupancy Rate' =
+			VAR Avail = SUM(Fact_Bed_Daily[available_beds])
+			RETURN
+				IF(COUNTROWS(Fact_Bed_Daily) > 0 && Avail > 0, DIVIDE(SUM(Fact_Bed_Daily[occupied_beds]), Avail), BLANK())
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: 706129db-b61e-4d7e-8e42-3b1bfcd35f1a
 
-	measure 'Total Operational Beds' = COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds]))), 0.0)
-		formatString: #,##0.0
-		displayFolder: 02_Operations
-
-	measure 'Total Occupied Bed Average' = COALESCE(AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds]))), 0.0)
-		formatString: #,##0.0
-		displayFolder: 02_Operations
-
-	measure 'Total Occupied Bed-Days' = COALESCE(SUM(Fact_Bed_Daily[occupied_beds]), 0)
-		formatString: #,##0
-		displayFolder: 02_Operations
-
-	measure 'Total Available Bed-Days' = COALESCE(SUM(Fact_Bed_Daily[available_beds]), 0)
-		formatString: #,##0
-		displayFolder: 02_Operations
-
-	measure 'Average Available Beds' = COALESCE(AVERAGE(Fact_Bed_Daily[available_beds]), 0.0)
-		formatString: #,##0.0
-		displayFolder: 02_Operations
-
-	measure 'Bed Congestion Days' = COALESCE(COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85)), 0)
-		formatString: #,##0
-		displayFolder: 02_Operations
-
-	measure 'Bed Congestion Frequency %' = COALESCE(DIVIDE([Bed Congestion Days], COUNTROWS(Fact_Bed_Daily), 0.00), 0.00)
+	measure 'Unweighted Bed Occupancy Rate' = AVERAGE(Fact_Bed_Daily[occupancy_rate])
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: 8278a7e8-c055-4170-8cf2-fb08cb70d169
+
+	measure 'Total Operational Beds' = AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[available_beds])))
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+		lineageTag: 0d3dfa21-c42b-48ad-bf9f-e2304081534b
+
+	measure 'Total Occupied Bed Average' = AVERAGEX(VALUES(Fact_Bed_Daily[date_id]), CALCULATE(SUM(Fact_Bed_Daily[occupied_beds])))
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+		lineageTag: b9bb572f-f96a-4436-82da-3a5ecd13fdbf
+
+	measure 'Total Occupied Bed-Days' = SUM(Fact_Bed_Daily[occupied_beds])
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: ab40c263-27a5-4a04-8c2e-8f7855aaca74
+
+	measure 'Total Available Bed-Days' = SUM(Fact_Bed_Daily[available_beds])
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: 27a460e8-e595-41a3-97ff-360b5d0d2ba3
+
+	measure 'Average Available Beds' = AVERAGE(Fact_Bed_Daily[available_beds])
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+		lineageTag: 8118653c-4c13-454d-b850-c12ccbc36346
+
+	measure 'Bed Congestion Days' = COUNTROWS(FILTER(Fact_Bed_Daily, Fact_Bed_Daily[occupancy_rate] > 0.85))
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: 0c5aa65e-f6f0-40b3-a596-12376a956831
+
+	measure 'Bed Congestion Frequency %' =
+			VAR TotalAvail = SUM(Fact_Bed_Daily[available_beds])
+			VAR CongAvail = CALCULATE(SUM(Fact_Bed_Daily[available_beds]), KEEPFILTERS(Fact_Bed_Daily[occupancy_rate] > 0.85))
+			RETURN
+				IF(COUNTROWS(Fact_Bed_Daily) > 0 && TotalAvail > 0, DIVIDE(COALESCE(CongAvail, 0), TotalAvail), BLANK())
+		formatString: 0.00%
+		displayFolder: 02_Operations
+		lineageTag: e8404f75-0f80-4845-a0c3-a3853aad3e39
 
 	measure 'Congestion Frequency % (>85%)' = [Bed Congestion Frequency %]
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: 93380a16-f042-4b2a-bbb0-0c409001ee25
 
-	measure '30-Day Readmission Rate' = 0.4210
+	measure 'Card Congestion Frequency' =
+			VAR Rate = [Bed Congestion Frequency %]
+			RETURN
+				IF(ISBLANK(Rate), "N/A", FORMAT(Rate, "0.00%"))
+		displayFolder: 02_Operations
+		lineageTag: 62bfffb2-a1b6-4b9a-b6c1-48621a46f7f1
+
+	measure 'Eligible Inpatient Index Discharges' =
+			VAR MaxObsDate = CALCULATE(MAX(Fact_Encounter[stop_date]), REMOVEFILTERS(Fact_Encounter), REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Operations_Date), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR CutoffDate = MaxObsDate - 30
+			RETURN
+				IF(
+					ISFILTERED(Dim_Operations_Date),
+					CALCULATE(
+						COUNTROWS(Fact_Encounter),
+						KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"),
+						KEEPFILTERS(Fact_Encounter[stop_date] <= CutoffDate),
+						KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))
+					),
+					CALCULATE(
+						COUNTROWS(Fact_Encounter),
+						KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"),
+						KEEPFILTERS(Fact_Encounter[stop_date] <= CutoffDate)
+					)
+				)
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: ebbf1e84-efb7-41fe-b4a1-1d4ab94f317f
+
+	measure 'Inpatient 30-Day Return Discharges' =
+			VAR MaxObsDate = CALCULATE(MAX(Fact_Encounter[stop_date]), REMOVEFILTERS(Fact_Encounter), REMOVEFILTERS(Dim_Date), REMOVEFILTERS(Dim_Operations_Date), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR CutoffDate = MaxObsDate - 30
+			VAR EligibleDischarges =
+				IF(
+					ISFILTERED(Dim_Operations_Date),
+					CALCULATE(
+						SUMX(
+							FILTER(
+								Fact_Encounter,
+								Fact_Encounter[encounter_class] = "inpatient" &&
+								Fact_Encounter[stop_date] <= CutoffDate
+							),
+							VAR CurrPatient = Fact_Encounter[patient_id]
+							VAR CurrStopDT = Fact_Encounter[stop_datetime]
+							VAR CurrStopDate = Fact_Encounter[stop_date]
+							VAR NextInpatientDate =
+								CALCULATE(
+									MIN(Fact_Encounter[start_date]),
+									REMOVEFILTERS(Fact_Encounter),
+									REMOVEFILTERS(Dim_Date),
+									REMOVEFILTERS(Dim_Operations_Date),
+									REMOVEFILTERS(Dim_Facility),
+									REMOVEFILTERS(Dim_Department),
+									Fact_Encounter[patient_id] = CurrPatient,
+									Fact_Encounter[encounter_class] = "inpatient",
+									Fact_Encounter[start_datetime] > CurrStopDT
+								)
+							RETURN
+								IF(
+									NOT(ISBLANK(NextInpatientDate)) && NextInpatientDate >= CurrStopDate,
+									IF(DATEDIFF(CurrStopDate, NextInpatientDate, DAY) >= 1 && DATEDIFF(CurrStopDate, NextInpatientDate, DAY) <= 30, 1, 0),
+									0
+								)
+						),
+						KEEPFILTERS(TREATAS(VALUES(Dim_Operations_Date[Date]), Dim_Date[Date]))
+					),
+					SUMX(
+						FILTER(
+							Fact_Encounter,
+							Fact_Encounter[encounter_class] = "inpatient" &&
+							Fact_Encounter[stop_date] <= CutoffDate
+						),
+						VAR CurrPatient = Fact_Encounter[patient_id]
+						VAR CurrStopDT = Fact_Encounter[stop_datetime]
+						VAR CurrStopDate = Fact_Encounter[stop_date]
+						VAR NextInpatientDate =
+							CALCULATE(
+								MIN(Fact_Encounter[start_date]),
+								REMOVEFILTERS(Fact_Encounter),
+								REMOVEFILTERS(Dim_Date),
+								REMOVEFILTERS(Dim_Operations_Date),
+								REMOVEFILTERS(Dim_Facility),
+								REMOVEFILTERS(Dim_Department),
+								Fact_Encounter[patient_id] = CurrPatient,
+								Fact_Encounter[encounter_class] = "inpatient",
+								Fact_Encounter[start_datetime] > CurrStopDT
+							)
+						RETURN
+							IF(
+								NOT(ISBLANK(NextInpatientDate)) && NextInpatientDate >= CurrStopDate,
+								IF(DATEDIFF(CurrStopDate, NextInpatientDate, DAY) >= 1 && DATEDIFF(CurrStopDate, NextInpatientDate, DAY) <= 30, 1, 0),
+								0
+							)
+					)
+				)
+			RETURN
+				EligibleDischarges
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: 97cff05f-e1b9-4110-95b0-88d8a717d0a3
+
+	measure '30-Day Acute Readmission Rate' = DIVIDE([Inpatient 30-Day Return Discharges], [Eligible Inpatient Index Discharges])
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: 71e550e8-3d54-4597-9805-1f0f006168a6
 
-	measure 'Encounters MoM %' = VAR PrevMonth = CALCULATE([Total Encounters], DATEADD(Dim_Date[Date], -1, MONTH)) RETURN DIVIDE([Total Encounters] - PrevMonth, PrevMonth, 0.00)
+	measure 'Inpatient 30-Day Readmission Rate' = [30-Day Acute Readmission Rate]
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: a1411fa4-5ae5-4455-a1f7-13a9e5830eca
 
-	measure 'Encounters YoY %' = VAR PrevYear = CALCULATE([Total Encounters], SAMEPERIODLASTYEAR(Dim_Date[Date])) RETURN DIVIDE([Total Encounters] - PrevYear, PrevYear, 0.00)
+	measure 'Card Acute 30-Day Return' =
+			VAR Elig = [Eligible Inpatient Index Discharges]
+			VAR Rate = [30-Day Acute Readmission Rate]
+			RETURN
+				IF(ISBLANK(Elig) || Elig = 0 || ISBLANK(Rate), "N/A", FORMAT(Rate, "0.00%"))
+		displayFolder: 02_Operations
+		lineageTag: 099c78e6-dadf-4c4a-8ab3-5c5379593b77
+
+	measure 'Encounters MoM %' =
+			VAR PrevMonth = CALCULATE([Total Encounters], DATEADD(Dim_Date[Date], -1, MONTH))
+			RETURN
+				DIVIDE([Total Encounters] - PrevMonth, PrevMonth, 0.00)
 		formatString: 0.00%
 		displayFolder: 02_Operations
+		lineageTag: 13af595c-bc71-4af7-b362-7d1e440c7c91
 
-	measure 'Total Billed Amount' = COALESCE(SUM(Fact_Claim[total_billed_amount]), 0.0)
+	measure 'Encounters YoY %' =
+			VAR PrevYear = CALCULATE([Total Encounters], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+			RETURN
+				DIVIDE([Total Encounters] - PrevYear, PrevYear, 0.00)
+		formatString: 0.00%
+		displayFolder: 02_Operations
+		lineageTag: 1e697c07-7e9b-418e-951d-9ae0fc52db85
+
+	measure 'Total Billed Amount' = CALCULATE(SUM(Fact_Claim[total_billed_amount]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 0197b278-c3d0-4ad6-8ca8-764a71a715c3
 
-	measure 'Total Paid Amount' = COALESCE(SUM(Fact_Claim[total_paid_amount]), 0.0)
+	measure 'Total Paid Amount' = CALCULATE(SUM(Fact_Claim[total_paid_amount]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 6f9d4778-25a9-428c-b76b-b25733fab830
 
-	measure 'Total Outstanding Balance' = COALESCE(SUM(Fact_Claim[outstanding_amount]), 0.0)
+	measure 'Total Outstanding Balance' = CALCULATE(SUM(Fact_Claim[outstanding_amount]), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: e0a753e2-7a70-4787-9f7e-a98c60a5d38c
 
-	measure 'Outstanding Balance Amount' = [Total Outstanding Balance]
+	measure 'Outstanding Balance Amount' = COALESCE([Total Outstanding Balance], 0.0)
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 1d638264-06bc-4cbf-95e9-3115c33c2abf
 
-	measure 'Total Claims Incurred' = COALESCE(COUNTROWS(Fact_Claim), 0)
+	measure 'Total Claims Incurred' = CALCULATE(COUNTROWS(Fact_Claim), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: #,##0
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 8c712f3e-7809-45f9-b0d2-c0c795ea24b3
 
-	measure 'Total Patient OOP Liability' = COALESCE(SUM(Fact_Encounter[patient_out_of_pocket]), 0.0)
+	measure 'Total Patient OOP Liability' = SUM(Fact_Encounter[patient_out_of_pocket])
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: a2bd7e4f-72fd-4137-b350-f7e004aeae90
 
 	measure 'Patient Out-of-Pocket Liability' = [Total Patient OOP Liability]
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 99e6315d-d8e9-47ef-ab33-2316fe5e3ff8
 
-	measure 'Patient Financial Liability Share %' = COALESCE(DIVIDE([Total Patient OOP Liability], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
+	measure 'Patient Financial Liability Share %' = DIVIDE([Total Patient OOP Liability], SUM(Fact_Encounter[total_claim_cost]))
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 15a6f6fb-00da-4754-8aad-d00c6be6029d
 
-	measure 'Total Insurance Coverage' = COALESCE(SUM(Fact_Encounter[payer_coverage]), 0.0)
+	measure 'Card Patient OOP Share %' =
+			VAR ShareVal = [Patient Financial Liability Share %]
+			RETURN
+				IF(ISBLANK(ShareVal), "N/A", FORMAT(ShareVal, "0.00%"))
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 03543e13-19e5-4c1e-924a-1c449fe58d01
+
+	measure 'Total Insurance Coverage' = SUM(Fact_Encounter[payer_coverage])
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 409a220a-8e45-4da9-805b-e35d8a1d5183
 
-	measure 'Payer Coverage Ratio %' = COALESCE(DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]), 0.00), 0.00)
+	measure 'Payer Coverage Ratio %' = DIVIDE([Total Insurance Coverage], SUM(Fact_Encounter[total_claim_cost]))
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: cc957e80-f95a-4fed-ae7f-6891417a4f83
 
-	measure 'Total Denied Claims' = COALESCE(CALCULATE(COUNTROWS(Fact_Claim), Fact_Claim[claim_status] = "DENIED"), 0)
+	measure 'Total Denied Claims' =
+			VAR ClaimsCnt = [Total Claims Incurred]
+			VAR DeniedCnt = CALCULATE(COUNTROWS(Fact_Claim), KEEPFILTERS(Fact_Claim[claim_status] = "DENIED"), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
+			RETURN
+				IF(ClaimsCnt > 0, COALESCE(DeniedCnt, 0), BLANK())
 		formatString: #,##0
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: ab3aeab4-40a6-4d40-8b99-2a3caf302613
 
-	measure 'Claim Denial Rate' = 0.0000
+	measure 'Claim Denial Rate' =
+			VAR ClaimsCnt = [Total Claims Incurred]
+			RETURN
+				IF(ClaimsCnt > 0, DIVIDE(COALESCE([Total Denied Claims], 0), ClaimsCnt), BLANK())
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 8a96ba83-508c-473c-94ef-88d32b4fd871
 
-	measure 'Total Line Charges (Transactions)' = COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), Fact_Claim_Transaction[transaction_type] = "CHARGE"), 0.0)
+	measure 'Card Claim Denial Rate' =
+			VAR Rate = [Claim Denial Rate]
+			RETURN
+				IF(ISBLANK(Rate), "N/A", FORMAT(Rate, "0.00%"))
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: d9cca0a4-dfcf-480e-beb2-32d188ba3275
+
+	measure 'Total Line Charges (Transactions)' = CALCULATE(SUM(Fact_Claim_Transaction[line_amount]), KEEPFILTERS(Fact_Claim_Transaction[transaction_type] = "CHARGE"))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 25d8ac1d-c4f1-4f7b-a49d-7d84be3afc1a
 
-	measure 'Total Line Payments (Transactions)' = COALESCE(CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), Fact_Claim_Transaction[transaction_type] = "PAYMENT"), 0.0)
+	measure 'Total Line Payments (Transactions)' = CALCULATE(SUM(Fact_Claim_Transaction[line_payments]), KEEPFILTERS(Fact_Claim_Transaction[transaction_type] = "PAYMENT"))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 21921f28-5f41-4fef-b61e-7a57f8ea0dd0
 
-	measure 'Average Cost per Inpatient Admission' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "inpatient"), 0.0)
+	measure 'Average Cost per Emergency Visit' = CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "emergency"))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 92579cd0-ab2c-4678-b21f-56d538cd07a8
 
-	measure 'Average Cost per Emergency Visit' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "emergency"), 0.0)
+	measure 'Average Cost per Ambulatory Visit' = CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), KEEPFILTERS(Fact_Encounter[encounter_class] = "ambulatory"))
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 3398568b-cf36-411c-a11d-b7dcd8353568
 
-	measure 'Average Cost per Ambulatory Visit' = COALESCE(CALCULATE(AVERAGE(Fact_Encounter[total_claim_cost]), Fact_Encounter[encounter_class] = "ambulatory"), 0.0)
+	measure 'Average Cost per Encounter' = DIVIDE(SUM(Fact_Encounter[total_claim_cost]), [Total Encounters])
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 2274faae-981a-447f-87f0-5c13af38c63c
 
-	measure 'Average Charge per Encounter' = COALESCE(DIVIDE([Total Billed Amount], [Total Encounters], 0.0), 0.0)
+	measure 'Total Encounter Charges' = SUM(Fact_Encounter[total_claim_cost])
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
-
-	measure 'Total Encounter Charges' = COALESCE(SUM(Fact_Encounter[total_claim_cost]), 0.0)
-		formatString: $#,##0.00
-		displayFolder: 03_Revenue_Cycle
+		lineageTag: f1273653-ac1e-4ce7-92a1-d3a27b7b1411
 
 	measure 'Total Facility Cost (Encounters)' = [Total Encounter Charges]
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: a318643d-b2f2-4c2c-b694-ff8d8b425d23
 
-	measure 'Total Encounter Cost' = [Total Encounter Charges]
+	measure 'Billed Claims by Facility' = [Total Billed Amount]
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: b7c7f7ca-2622-49f4-a548-da19b466fc72
 
-	measure 'Billed Claims by Facility' = CALCULATE([Total Billed Amount], USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
+	measure 'Paid Claims by Facility' = [Total Paid Amount]
 		formatString: $#,##0.00
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 5ea41b8a-f87d-4926-86f8-9923f3ba0582
 
-	measure 'Paid Claims by Facility' = CALCULATE([Total Paid Amount], USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
-		formatString: $#,##0.00
-		displayFolder: 03_Revenue_Cycle
-
-	measure 'Billed Amount MoM %' = VAR PrevMonth = CALCULATE([Total Billed Amount], DATEADD(Dim_Date[Date], -1, MONTH)) RETURN DIVIDE([Total Billed Amount] - PrevMonth, PrevMonth, 0.00)
+	measure 'Billed Amount MoM %' =
+			VAR PrevMonth = CALCULATE([Total Billed Amount], DATEADD(Dim_Date[Date], -1, MONTH))
+			RETURN
+				DIVIDE([Total Billed Amount] - PrevMonth, PrevMonth, 0.00)
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 56bb46d4-eb5e-4917-b330-67dd8085cf09
 
-	measure 'Billed Amount YoY %' = VAR PrevYear = CALCULATE([Total Billed Amount], SAMEPERIODLASTYEAR(Dim_Date[Date])) RETURN DIVIDE([Total Billed Amount] - PrevYear, PrevYear, 0.00)
+	measure 'Billed Amount YoY %' =
+			VAR PrevYear = CALCULATE([Total Billed Amount], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+			RETURN
+				DIVIDE([Total Billed Amount] - PrevYear, PrevYear, 0.00)
 		formatString: 0.00%
 		displayFolder: 03_Revenue_Cycle
+		lineageTag: 161015f2-2740-4d41-8f37-efb52d72cfc8
 
-	measure 'Total Survey Responses' = COALESCE(COUNTROWS(Fact_Feedback), 0)
+	measure 'Total Survey Responses' = COUNTROWS(Fact_Feedback)
 		formatString: #,##0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 4e0656a8-fcd8-49b7-86c9-4db1b69cfa35
 
 	measure 'Completed Surveys' = COALESCE(COUNTROWS(Fact_Feedback), 0)
 		formatString: #,##0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 2e74bfc8-c561-48ee-b339-be71ab964a2a
 
-	measure 'Average Satisfaction Rating' = COALESCE(AVERAGE(Fact_Feedback[satisfaction_score]), 0.0)
+	measure 'Average Satisfaction Rating' = AVERAGE(Fact_Feedback[satisfaction_score])
 		formatString: 0.00
 		displayFolder: 04_Patient_Experience
+		lineageTag: f13e456b-fd3e-4132-9cde-21c9c36140a8
 
-	measure 'Top-Box Rating % (4-5 Stars)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] >= 4), [Total Survey Responses], 0.00), 0.00)
+	measure 'Top-Box Rating % (4-5 Stars)' =
+			VAR TotalSurveys = [Total Survey Responses]
+			RETURN
+				IF(TotalSurveys > 0, DIVIDE(COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(Fact_Feedback[satisfaction_score] >= 4)), 0), TotalSurveys), BLANK())
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
+		lineageTag: a22e0db8-1603-4c35-b002-bd90e032e4fe
 
-	measure 'Bottom-Box Rating % (1-2 Stars)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] <= 2), [Total Survey Responses], 0.00), 0.00)
+	measure 'Card Top-Box Rating %' =
+			VAR Rate = [Top-Box Rating % (4-5 Stars)]
+			RETURN
+				IF(ISBLANK(Rate), "N/A", FORMAT(Rate, "0.00%"))
+		displayFolder: 04_Patient_Experience
+		lineageTag: 15b22d21-fc4b-4c7e-b94b-3b35de1ffea5
+
+	measure 'Bottom-Box Rating % (1-2 Stars)' =
+			VAR TotalSurveys = [Total Survey Responses]
+			RETURN
+				IF(TotalSurveys > 0, DIVIDE(COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(Fact_Feedback[satisfaction_score] <= 2)), 0), TotalSurveys), BLANK())
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
+		lineageTag: 8f08483f-82a1-4db8-9220-18a8e7170a98
 
-	measure 'Mean Waiting Time (Minutes)' = COALESCE(AVERAGE(Fact_Feedback[waiting_time_minutes]), 0.0)
+	measure 'Mean Waiting Time (Minutes)' = AVERAGE(Fact_Feedback[waiting_time_minutes])
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 72edaedf-aa1b-46a8-b4c1-110deb59db11
 
-	measure 'Median Waiting Time (Minutes)' = COALESCE(MEDIAN(Fact_Feedback[waiting_time_minutes]), 0.0)
+	measure 'Card Mean Waiting Time' =
+			VAR Val = [Mean Waiting Time (Minutes)]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "0.0"))
+		displayFolder: 04_Patient_Experience
+		lineageTag: 07b94562-f5ed-4e5e-82df-e4376fb7e2fa
+
+	measure 'Median Waiting Time (Minutes)' = MEDIAN(Fact_Feedback[waiting_time_minutes])
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 2100002b-66d0-4d82-a8c5-4f38baaaf06c
 
-	measure '90th Percentile Waiting Time' = COALESCE(PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90), 0.0)
+	measure '90th Percentile Waiting Time' = PERCENTILE.INC(Fact_Feedback[waiting_time_minutes], 0.90)
 		formatString: 0.0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 40b9b1a5-4ffd-49e6-8922-817fe42306ad
 
-	measure 'High-Delay Share % (>45 Min)' = IF([Total Survey Responses] > 0, DIVIDE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[waiting_time_minutes] > 45), [Total Survey Responses], 0.00), 0.00)
+	measure 'High-Delay Share % (>45 Min)' =
+			VAR TotalSurveys = [Total Survey Responses]
+			RETURN
+				IF(TotalSurveys > 0, DIVIDE(COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(Fact_Feedback[waiting_time_minutes] > 45)), 0), TotalSurveys), BLANK())
 		formatString: 0.00%
 		displayFolder: 04_Patient_Experience
+		lineageTag: 594f9f18-04de-46ff-9140-785859f0e4f0
 
-	measure 'Total Grievances Filed' = COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None" && Fact_Feedback[complaint_category] <> "No Grievance"), 0)
+	measure 'Total Grievances Filed' = CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(NOT(ISBLANK(Fact_Feedback[complaint_category])) && Fact_Feedback[complaint_category] <> "None" && Fact_Feedback[complaint_category] <> "No Grievance"))
 		formatString: #,##0
 		displayFolder: 04_Patient_Experience
+		lineageTag: 9009d57b-ad22-453a-9297-a6535eae7c94
 
-	measure 'Grievance Rate per 1k Visits' = IF([Total Encounters] > 0, DIVIDE([Total Grievances Filed], [Total Encounters], 0.00) * 1000, 0.00)
+	measure 'Grievance Rate per 1k Visits' =
+			VAR EncCnt =
+				IF(
+					ISFILTERED(Dim_Date),
+					[Total Encounters],
+					CALCULATE([Total Encounters], KEEPFILTERS(TREATAS(VALUES(Dim_Survey_Date[Date]), Dim_Date[Date])))
+				)
+			RETURN
+				IF(EncCnt > 0 && COUNTROWS(Fact_Feedback) > 0, DIVIDE(COALESCE([Total Grievances Filed], 0), EncCnt) * 1000, BLANK())
 		formatString: 0.00
 		displayFolder: 04_Patient_Experience
+		lineageTag: 6250a870-0498-4b09-9158-9671a6d48314
 
-	measure 'Waiting-Time Satisfaction Elasticity' = -0.0150
+	measure 'Card Grievance Rate per 1k Visits' =
+			VAR Val = [Grievance Rate per 1k Visits]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "0.00"))
+		displayFolder: 04_Patient_Experience
+		lineageTag: 42c8d082-28e2-48db-b0f8-a1b62bc7ab8d
+
+	measure 'Waiting-Time Satisfaction Elasticity' =
+			VAR MeanW = AVERAGE(Fact_Feedback[waiting_time_minutes])
+			VAR MeanS = AVERAGE(Fact_Feedback[satisfaction_score])
+			VAR CovSum = SUMX(Fact_Feedback, (Fact_Feedback[waiting_time_minutes] - MeanW) * (Fact_Feedback[satisfaction_score] - MeanS))
+			VAR VarSum = SUMX(Fact_Feedback, (Fact_Feedback[waiting_time_minutes] - MeanW) * (Fact_Feedback[waiting_time_minutes] - MeanW))
+			RETURN
+				DIVIDE(CovSum, VarSum, 0.0000)
 		formatString: 0.0000
 		displayFolder: 04_Patient_Experience
+		lineageTag: cf46ea4a-55b4-4bc2-b731-0173b1774cac
 
 	measure 'DQ Encounter Row Count Audit' = COALESCE(COUNTROWS(Fact_Encounter), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 95c5ab28-2137-4ab9-b7e4-bc7ce514cc74
 
-	measure 'DQ Claim Row Count Audit' = COALESCE(COUNTROWS(Fact_Claim), 0)
+	measure 'DQ Claim Row Count Audit' = CALCULATE(COALESCE(COUNTROWS(Fact_Claim), 0), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 382dce94-2eed-424e-ae3e-079d46e7d616
 
 	measure 'DQ Bed Daily Row Count Audit' = COALESCE(COUNTROWS(Fact_Bed_Daily), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 65c41749-7c0d-4b81-a943-bd413b5e977e
 
 	measure 'DQ Feedback Row Count Audit' = COALESCE(COUNTROWS(Fact_Feedback), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: e0367358-6a32-45ca-a0b6-5a2d862fe505
 
-	measure 'DQ Orphan Patient Encounters' = 
+	measure 'DQ Orphan Patient Encounters' =
 			VAR Orphans = EXCEPT(VALUES(Fact_Encounter[patient_id]), VALUES(Dim_Patient[patient_id]))
 			RETURN
 				COALESCE(COUNTROWS(Orphans), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 6ae77dba-c85c-45f7-9bdf-7184c6d3da3f
 
-	measure 'DQ Negative Claim Cost Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), Fact_Encounter[total_claim_cost] < 0), 0)
+	measure 'DQ Negative Claim Cost Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(Fact_Encounter[total_claim_cost] < 0 || Fact_Encounter[base_encounter_cost] < 0 || Fact_Encounter[payer_coverage] < 0)), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 6b65a715-569c-41cf-9075-f9bded8a823d
 
-	measure 'DQ Out-of-Bounds Occupancy Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Bed_Daily), Fact_Bed_Daily[occupancy_rate] < 0 || Fact_Bed_Daily[occupancy_rate] > 1.0), 0)
+	measure 'DQ Out-of-Bounds Occupancy Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Bed_Daily), KEEPFILTERS(Fact_Bed_Daily[occupancy_rate] < 0 || Fact_Bed_Daily[occupancy_rate] > 1.0 || Fact_Bed_Daily[occupied_beds] > Fact_Bed_Daily[available_beds] || Fact_Bed_Daily[available_beds] <= 0)), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 40b16557-c121-40a5-96b4-dd5349f645a7
 
-	measure 'DQ Invalid Satisfaction Score Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), Fact_Feedback[satisfaction_score] < 1 || Fact_Feedback[satisfaction_score] > 5), 0)
+	measure 'DQ Invalid Satisfaction Score Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(Fact_Feedback[satisfaction_score] < 1 || Fact_Feedback[satisfaction_score] > 5 || Fact_Feedback[waiting_time_minutes] < 0)), 0)
 		formatString: #,##0
 		displayFolder: 05_Data_Quality
+		lineageTag: 78e56cc7-5edd-4d1c-a44c-6ac6ab0d6668
 
-	measure 'DQ Overall Test Status' = 
+	measure 'DQ Missing Required Date Violations' =
+			VAR EncNulls = CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(ISBLANK(Fact_Encounter[start_date])))
+			VAR ClmNulls = CALCULATE(COUNTROWS(Fact_Claim), KEEPFILTERS(ISBLANK(Fact_Claim[service_date])), USERELATIONSHIP(Dim_Provider[facility_id], Dim_Facility[facility_id]))
+			VAR BedNulls = CALCULATE(COUNTROWS(Fact_Bed_Daily), KEEPFILTERS(ISBLANK(Fact_Bed_Daily[date_id])))
+			VAR FbNulls = CALCULATE(COUNTROWS(Fact_Feedback), KEEPFILTERS(ISBLANK(Fact_Feedback[feedback_date])))
+			RETURN
+				COALESCE(EncNulls, 0) + COALESCE(ClmNulls, 0) + COALESCE(BedNulls, 0) + COALESCE(FbNulls, 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 22c6697c-3998-4077-914c-cc077f9c91f1
+
+	measure 'DQ Invalid Encounter Chronology Violations' = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), KEEPFILTERS(NOT(ISBLANK(Fact_Encounter[stop_datetime])) && Fact_Encounter[stop_datetime] < Fact_Encounter[start_datetime])), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 316fd068-3c6e-4355-b74e-c1f7d2bee9be
+
+	measure 'DQ Facility Coverage Status' =
+			VAR HasEnc = COUNTROWS(Fact_Encounter) > 0
+			VAR HasBed = COUNTROWS(Fact_Bed_Daily) > 0
+			VAR HasFb = COUNTROWS(Fact_Feedback) > 0
+			RETURN
+				IF(
+					NOT(HasEnc),
+					"No Encounters",
+					IF(HasBed && HasFb, "Full Coverage", IF(HasBed, "Missing Surveys", IF(HasFb, "Missing Bed Data", "Missing Bed & Survey")))
+				)
+		displayFolder: 05_Data_Quality
+		lineageTag: 4a576d6a-df67-4947-a667-ccf19b140ae8
+
+	measure 'DQ Record Integrity Status' =
 			VAR HasOrphans = [DQ Orphan Patient Encounters]
 			VAR HasNegativeCost = [DQ Negative Claim Cost Violations]
 			VAR HasBadOccupancy = [DQ Out-of-Bounds Occupancy Violations]
 			VAR HasBadScores = [DQ Invalid Satisfaction Score Violations]
+			VAR HasMissingDates = [DQ Missing Required Date Violations]
+			VAR HasBadChrono = [DQ Invalid Encounter Chronology Violations]
 			VAR EncRows = [DQ Encounter Row Count Audit]
 			VAR ClaimRows = [DQ Claim Row Count Audit]
 			VAR BedRows = [DQ Bed Daily Row Count Audit]
 			VAR FeedbackRows = [DQ Feedback Row Count Audit]
+			VAR GlobalLoadFailed = COALESCE(CALCULATE(COUNTROWS(Fact_Encounter), ALL(Fact_Encounter)), 0) = 0 || COALESCE(CALCULATE(COUNTROWS(Fact_Claim), ALL(Fact_Claim)), 0) = 0
+			VAR ClinicalViolations = [DQ Clinical Orphan Violations] + [DQ Condition Classification Violations] + [DQ Clinical Cost Violations]
+			VAR CriticalViolations = HasOrphans + HasNegativeCost + HasBadOccupancy + HasBadScores + HasMissingDates + HasBadChrono + ClinicalViolations
+			VAR HasActivity = EncRows > 0 || ClaimRows > 0 || BedRows > 0 || FeedbackRows > 0
+			RETURN
+				IF(GlobalLoadFailed || CriticalViolations > 0, "FAIL", IF(HasActivity, "PASS", "NOT ASSESSED"))
+		displayFolder: 05_Data_Quality
+		lineageTag: 2bceb422-b919-48d6-80cb-c9f43f934ce0
+
+	measure 'DQ Integrity Status' = [DQ Record Integrity Status]
+		displayFolder: 05_Data_Quality
+		lineageTag: aae5b02f-4013-4043-bbed-a28ce3bbe72a
+
+	measure 'DQ Encounter Coverage Status' = IF([DQ Encounter Row Count Audit] > 0, "PRESENT", "REVIEW REQUIRED")
+		displayFolder: 05_Data_Quality
+		lineageTag: 9a385eb1-f68d-4067-ade5-4b4ef8ff0653
+
+	measure 'DQ Bed Coverage Status' =
+			VAR BedRows = [DQ Bed Daily Row Count Audit]
+			VAR ActiveInpFacs = CALCULATE(DISTINCTCOUNT(Fact_Encounter[facility_id]), KEEPFILTERS(Fact_Encounter[encounter_class] = "inpatient"))
+			VAR MonitoredBedFacs = DISTINCTCOUNT(Fact_Bed_Daily[facility_id])
+			VAR HasBedsDepts = CALCULATE(COUNTROWS(Dim_Department), KEEPFILTERS(Dim_Department[has_beds] = TRUE()))
+			VAR MonitoredBedDepts = DISTINCTCOUNT(Fact_Bed_Daily[department_id])
 			RETURN
 				IF(
-					ISBLANK(HasOrphans) || ISBLANK(HasNegativeCost) || ISBLANK(HasBadOccupancy) || ISBLANK(HasBadScores) ||
-					ISBLANK(EncRows) || ISBLANK(ClaimRows) || ISBLANK(BedRows) || ISBLANK(FeedbackRows),
-					"CHECK REQUIRED",
-					IF(
-						HasOrphans = 0 && HasNegativeCost = 0 && HasBadOccupancy = 0 && HasBadScores = 0 &&
-						EncRows > 0 && ClaimRows > 0 && BedRows > 0 && FeedbackRows > 0,
-						"PASS",
-						"FAIL"
-					)
+					ISINSCOPE(Dim_Facility[facility_id]) || ISINSCOPE(Dim_Facility[facility_name]),
+					IF(BedRows > 0, "PRESENT", "REVIEW REQUIRED"),
+					IF(BedRows > 0 && MonitoredBedFacs >= ActiveInpFacs && MonitoredBedDepts >= HasBedsDepts, "PRESENT", "REVIEW REQUIRED")
 				)
 		displayFolder: 05_Data_Quality
+		lineageTag: 54c5a4c6-2e02-42d2-8dee-895e3d7899b0
 
-	measure 'DQ Warehouse Integrity Score %' = 1.0
+	measure 'DQ Survey Coverage Status' =
+			VAR FeedbackRows = [DQ Feedback Row Count Audit]
+			VAR EncFacs = DISTINCTCOUNT(Fact_Encounter[facility_id])
+			VAR SurveyFacs = DISTINCTCOUNT(Fact_Feedback[facility_id])
+			RETURN
+				IF(
+					ISINSCOPE(Dim_Facility[facility_id]) || ISINSCOPE(Dim_Facility[facility_name]),
+					IF(FeedbackRows > 0, "PRESENT", "REVIEW REQUIRED"),
+					IF(FeedbackRows > 0 && SurveyFacs >= EncFacs, "PRESENT", "REVIEW REQUIRED")
+				)
+		displayFolder: 05_Data_Quality
+		lineageTag: 8cccef9f-98af-4602-a98e-d0d92cc980ad
+
+	measure 'DQ Coverage Status' =
+			VAR EncCov = [DQ Encounter Coverage Status]
+			VAR BedCov = [DQ Bed Coverage Status]
+			VAR SurvCov = [DQ Survey Coverage Status]
+			RETURN
+				IF(EncCov = "PRESENT" && BedCov = "PRESENT" && SurvCov = "PRESENT", "COMPLETE", "REVIEW REQUIRED")
+		displayFolder: 05_Data_Quality
+		lineageTag: b76157cc-d810-4917-b8b3-53c1c36d5f71
+
+	measure 'DQ Overall Test Status' =
+			VAR Integ = [DQ Record Integrity Status]
+			VAR Cov = [DQ Coverage Status]
+			RETURN
+				IF(Integ = "FAIL", "FAIL", IF(Cov = "REVIEW REQUIRED", "REVIEW REQUIRED", "PASS"))
+		displayFolder: 05_Data_Quality
+		lineageTag: a4158bd3-12c5-4040-9411-df40123bfd70
+
+	measure 'DQ Warehouse Integrity Score %' =
+			VAR C1 = IF([DQ Orphan Patient Encounters] = 0 && [DQ Encounter Row Count Audit] > 0, 1, 0)
+			VAR C2 = IF([DQ Negative Claim Cost Violations] = 0 && [DQ Claim Row Count Audit] > 0, 1, 0)
+			VAR C3 = IF([DQ Out-of-Bounds Occupancy Violations] = 0 && [DQ Bed Daily Row Count Audit] > 0, 1, 0)
+			VAR C4 = IF([DQ Invalid Satisfaction Score Violations] = 0 && [DQ Feedback Row Count Audit] > 0, 1, 0)
+			VAR C5 = IF([DQ Missing Required Date Violations] = 0 && [DQ Invalid Encounter Chronology Violations] = 0, 1, 0)
+			RETURN
+				DIVIDE(C1 + C2 + C3 + C4 + C5, 5.0, 0.0)
 		formatString: 0.0%
 		displayFolder: 05_Data_Quality
+		lineageTag: b136b648-ddea-4d52-b4e0-fc58caa2c8f4
+
+	measure 'DQ Overall Status Color' =
+			VAR StatusText = [DQ Overall Test Status]
+			RETURN
+				IF(StatusText = "PASS", "#0F9D91", IF(StatusText = "REVIEW REQUIRED", "#E5A000", "#DC4444"))
+		displayFolder: 05_Data_Quality
+		lineageTag: 34cefeee-5374-44ee-a006-88f55163bc64
+
+	measure 'Average Patient Age' =
+			VAR ActivePatients = VALUES(Fact_Encounter[patient_id])
+			RETURN
+				IF(COUNTROWS(ActivePatients) > 0, AVERAGEX(ActivePatients, CALCULATE(AVERAGE(Dim_Patient[age]))), AVERAGE(Dim_Patient[age]))
+		formatString: 0.0
+		displayFolder: 01_Executive
+		lineageTag: e44a40d6-e898-4f8a-a1c6-7633003f9861
+
+	measure 'Card Average Patient Age' =
+			VAR Val = [Average Patient Age]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "0.0") & " yrs")
+		displayFolder: 01_Executive
+		lineageTag: 305f43a5-6aaa-4394-9581-a0b14abe7f78
+
+	measure 'Card Total Encounters' = FORMAT(COALESCE([Total Encounters], 0), "#,##0")
+		displayFolder: 01_Executive
+		lineageTag: 9385d00f-e8c5-4e20-aad7-b13d670a78e3
+
+	measure 'Total Bed Capacity' =
+			VAR DailyTotals = SUMMARIZE(Fact_Bed_Daily, Fact_Bed_Daily[date_id], "Cap", SUM(Fact_Bed_Daily[available_beds]))
+			RETURN
+				IF(COUNTROWS(DailyTotals) > 0, AVERAGEX(DailyTotals, [Cap]), BLANK())
+		formatString: #,##0
+		displayFolder: 02_Operations
+		lineageTag: b26d3897-5e0b-4df4-a7fd-018154e13b7a
+
+	measure 'Card Total Bed Capacity' =
+			VAR Val = [Total Bed Capacity]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "#,##0"))
+		displayFolder: 02_Operations
+		lineageTag: 93dc0780-11b9-4bf6-b3c2-24900a6e3122
+
+	measure 'Average Daily Free Beds' =
+			VAR DailyFree = SUMMARIZE(Fact_Bed_Daily, Fact_Bed_Daily[date_id], "Free", SUM(Fact_Bed_Daily[available_beds]) - SUM(Fact_Bed_Daily[occupied_beds]))
+			RETURN
+				IF(COUNTROWS(DailyFree) > 0, AVERAGEX(DailyFree, [Free]), BLANK())
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+		lineageTag: d7774e95-2131-4297-a1ef-7aac55e90ff8
+
+	measure 'Card Available Free Beds' =
+			VAR Val = [Average Daily Free Beds]
+			RETURN
+				IF(ISBLANK(Val), "N/A", FORMAT(Val, "#,##0"))
+		displayFolder: 02_Operations
+		lineageTag: c9cccbaf-07cb-4e0e-96f6-407e5a77786b
+
+	measure 'Total Daily Occupied Beds' =
+			VAR DailyOcc = SUMMARIZE(Fact_Bed_Daily, Fact_Bed_Daily[date_id], "Occ", SUM(Fact_Bed_Daily[occupied_beds]))
+			RETURN
+				IF(COUNTROWS(DailyOcc) > 0, AVERAGEX(DailyOcc, [Occ]), BLANK())
+		formatString: #,##0.0
+		displayFolder: 02_Operations
+		lineageTag: 312dddfc-57b6-43ce-92c4-d2128b254cfa
+
+	measure 'Card Total Claims' = FORMAT(COALESCE([Total Claims Incurred], 0), "#,##0")
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 54c6c83e-73c5-4ceb-9425-51d62105d172
+
+	measure 'Card Outstanding Balance' = FORMAT(COALESCE([Total Outstanding Balance], 0), "$#,##0")
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 30df6389-088c-4edb-aa51-61c635de078c
+
+	measure 'Facilities with Feedback' = COALESCE(DISTINCTCOUNT(Fact_Feedback[facility_id]), 0)
+		formatString: #,##0
+		displayFolder: 04_Patient_Experience
+		lineageTag: bc5112eb-477f-4a17-af9e-dcfb058821e5
+
+	measure 'Card Facilities with Feedback' = FORMAT([Facilities with Feedback], "#,##0")
+		displayFolder: 04_Patient_Experience
+		lineageTag: 92ec6547-f27a-46c8-8ed1-4f71825ac045
+
+	measure 'Feedback Coverage %' = DIVIDE(DISTINCTCOUNT(Fact_Feedback[facility_id]), CALCULATE(COUNTROWS(Dim_Facility), ALL(Dim_Facility)), 0)
+		formatString: 0.0%
+		displayFolder: 04_Patient_Experience
+		lineageTag: 29d35818-2991-4261-bb51-d46d78dec709
+
+	measure 'Card Feedback Coverage' = FORMAT([Feedback Coverage %], "0.0%")
+		displayFolder: 04_Patient_Experience
+		lineageTag: 90ff735c-b9e5-4461-97a6-1f198d4aea24
+
+	measure 'Highest-Rated Facility' =
+			VAR FacStats =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Dim_Facility[facility_id]),
+						"FacName", CALCULATE(MAX(Dim_Facility[facility_name])),
+						"AvgScore", [Average Satisfaction Rating],
+						"RespCnt", [Completed Surveys]
+					),
+					[RespCnt] >= 10 && NOT(ISBLANK([AvgScore]))
+				)
+			VAR TopFac = TOPN(1, FacStats, [AvgScore], DESC, [RespCnt], DESC, [FacName], ASC)
+			RETURN
+				IF(COUNTROWS(TopFac) > 0, FORMAT(MAXX(TopFac, [AvgScore]), "0.00") & " / 5", "N/A")
+		displayFolder: 04_Patient_Experience
+		lineageTag: 09ec86d8-7bfe-4957-91ca-35b4a6b8c8dc
+
+	measure 'Highest-Rated Facility Name' =
+			VAR FacStats =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Dim_Facility[facility_id]),
+						"FacName", CALCULATE(MAX(Dim_Facility[facility_name])),
+						"AvgScore", [Average Satisfaction Rating],
+						"RespCnt", [Completed Surveys]
+					),
+					[RespCnt] >= 10 && NOT(ISBLANK([AvgScore]))
+				)
+			VAR TopFac = TOPN(1, FacStats, [AvgScore], DESC, [RespCnt], DESC, [FacName], ASC)
+			RETURN
+				IF(COUNTROWS(TopFac) > 0, MAXX(TopFac, [FacName]) & " (n=" & FORMAT(MAXX(TopFac, [RespCnt]), "#,##0") & ")", "Min. 10 responses")
+		displayFolder: 04_Patient_Experience
+		lineageTag: 4606f13f-2101-4b61-b34f-e4d9a8097fbc
+
+	measure 'Lowest-Rated Facility' =
+			VAR FacStats =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Dim_Facility[facility_id]),
+						"FacName", CALCULATE(MAX(Dim_Facility[facility_name])),
+						"AvgScore", [Average Satisfaction Rating],
+						"RespCnt", [Completed Surveys]
+					),
+					[RespCnt] >= 10 && NOT(ISBLANK([AvgScore]))
+				)
+			VAR BotFac = TOPN(1, FacStats, [AvgScore], ASC, [RespCnt], DESC, [FacName], ASC)
+			RETURN
+				IF(COUNTROWS(BotFac) > 0, FORMAT(MINX(BotFac, [AvgScore]), "0.00") & " / 5", "N/A")
+		displayFolder: 04_Patient_Experience
+		lineageTag: adfaf1cc-b944-4bdc-8b20-9689ebc79395
+
+	measure 'Lowest-Rated Facility Name' =
+			VAR FacStats =
+				FILTER(
+					ADDCOLUMNS(
+						VALUES(Dim_Facility[facility_id]),
+						"FacName", CALCULATE(MAX(Dim_Facility[facility_name])),
+						"AvgScore", [Average Satisfaction Rating],
+						"RespCnt", [Completed Surveys]
+					),
+					[RespCnt] >= 10 && NOT(ISBLANK([AvgScore]))
+				)
+			VAR BotFac = TOPN(1, FacStats, [AvgScore], ASC, [RespCnt], DESC, [FacName], ASC)
+			RETURN
+				IF(COUNTROWS(BotFac) > 0, MAXX(BotFac, [FacName]) & " (n=" & FORMAT(MAXX(BotFac, [RespCnt]), "#,##0") & ")", "Min. 10 responses")
+		displayFolder: 04_Patient_Experience
+		lineageTag: 11afa729-8d45-44ff-8d6b-e21fa95744a3
+
+	measure 'Satisfaction Tier' =
+			VAR Score = [Average Satisfaction Rating]
+			RETURN
+				IF(ISBLANK(Score), "N/A", IF(Score >= 3.8, "Good", IF(Score >= 3.0, "Average", "Needs Attention")))
+		displayFolder: 04_Patient_Experience
+		lineageTag: 903aa59b-a14a-4eea-b7dd-4b7ad8926ab1
+
+	measure 'Satisfaction Tier Color' =
+			VAR Score = [Average Satisfaction Rating]
+			RETURN
+				IF(ISBLANK(Score), "#94A3B8", IF(Score >= 3.8, "#0F9D91", IF(Score >= 3.0, "#E5A000", "#DC4444")))
+		displayFolder: 04_Patient_Experience
+		lineageTag: ff2cbe5c-7fd1-4b8c-a807-7a57a2f345ae
+
+	measure 'DQ Orphan Facility Encounters' =
+			VAR Orphans = EXCEPT(VALUES(Fact_Encounter[facility_id]), VALUES(Dim_Facility[facility_id]))
+			RETURN
+				COALESCE(COUNTROWS(Orphans), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: df816725-6bec-46b0-bfac-1079fed07204
+
+	measure 'DQ Orphan Provider Encounters' =
+			VAR Orphans = EXCEPT(VALUES(Fact_Encounter[provider_id]), VALUES(Dim_Provider[provider_id]))
+			RETURN
+				COALESCE(COUNTROWS(Orphans), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 366f17b9-0617-4924-bc4f-85246af97055
+
+	measure 'DQ Total Orphan Records' = [DQ Orphan Patient Encounters] + [DQ Orphan Facility Encounters] + [DQ Orphan Provider Encounters]
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: a9d183cc-0080-48e3-9c48-b17080fd394b
+
+	measure 'DQ Total Violation Count' = [DQ Total Orphan Records] + [DQ Negative Claim Cost Violations] + [DQ Out-of-Bounds Occupancy Violations] + [DQ Invalid Satisfaction Score Violations] + [DQ Missing Required Date Violations] + [DQ Invalid Encounter Chronology Violations] + [DQ Clinical Orphan Violations] + [DQ Condition Classification Violations] + [DQ Clinical Cost Violations]
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 604139c1-ffb4-434c-87fe-cc20da29bd67
+
+	measure 'DQ Total Records Audited' = [DQ Encounter Row Count Audit] + [DQ Claim Row Count Audit] + [DQ Bed Daily Row Count Audit] + [DQ Feedback Row Count Audit]
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 01f1f496-3e8b-436a-a89c-957a2163f1e8
+
+	measure 'Card DQ Total Records Audited' = FORMAT([DQ Total Records Audited], "#,##0")
+		displayFolder: 05_Data_Quality
+		lineageTag: 82ef4abc-f6e1-4dab-b313-5a8abdf1d5cd
+
+	measure 'DQ Check Violation Count' =
+			VAR CheckLabel = SELECTEDVALUE(DQ_Check_Catalog[CheckName])
+			RETURN
+				SWITCH(
+					CheckLabel,
+					"Orphan Patient Records", [DQ Orphan Patient Encounters],
+					"Orphan Facility Records", [DQ Orphan Facility Encounters],
+					"Orphan Provider Records", [DQ Orphan Provider Encounters],
+					"Negative Claim Costs", [DQ Negative Claim Cost Violations],
+					"Invalid Bed Occupancy", [DQ Out-of-Bounds Occupancy Violations],
+					"Invalid Satisfaction Ratings", [DQ Invalid Satisfaction Score Violations],
+					"Missing Required Dates", [DQ Missing Required Date Violations],
+					"Invalid Encounter Chronology", [DQ Invalid Encounter Chronology Violations],
+					[DQ Total Violation Count]
+				)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 5ff2da5f-850b-49cb-b6c1-59abf3e6c030
+
+	measure 'DQ Check Status Label' =
+			VAR Viol = [DQ Check Violation Count]
+			RETURN
+				IF(Viol > 0, "FAIL", "PASS")
+		displayFolder: 05_Data_Quality
+		lineageTag: 0be2adb7-ff40-463d-a346-449850d66eb3
+
+	measure 'Total DQ Checks' = COUNTROWS(ALL(DQ_Check_Catalog[CheckName]))
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 9514ef69-cf10-400e-9b5c-b410e5fe6706
+
+	measure 'Passed DQ Checks' =
+			COUNTROWS(
+				FILTER(
+					ALL(DQ_Check_Catalog[CheckName]),
+					[DQ Check Status Label] = "PASS"
+				)
+			) + 0
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: f44b7531-5ae3-42ba-9b6f-64eb5449b0ed
+
+	measure 'Failed DQ Checks' =
+			COUNTROWS(
+				FILTER(
+					ALL(DQ_Check_Catalog[CheckName]),
+					[DQ Check Status Label] = "FAIL"
+				)
+			) + 0
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 9b30121d-3f87-4297-acc6-4ca7af02be4d
+
+	measure 'DQ Check Status Color' = IF([DQ Check Violation Count] > 0, "#DC4444", "#0F9D91")
+		displayFolder: 05_Data_Quality
+		lineageTag: 1d5c31b0-9291-44f1-8b9b-6ff5ea9d638c
+
+	measure 'DQ Coverage Bucket Facilities' =
+			VAR Bucket = SELECTEDVALUE(DQ_Coverage_Bucket[CoverageCategory])
+			VAR AllFacs = VALUES(Dim_Facility[facility_id])
+			VAR Cnt =
+				COUNTROWS(
+					FILTER(
+						AllFacs,
+						[DQ Facility Coverage Status] = Bucket
+					)
+				)
+			RETURN
+				IF(Cnt > 0, Cnt, BLANK())
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 0a5cb87e-1dc0-463c-9cc3-879bf8d471ad
+
+	measure 'DQ Domain Covered Facilities' =
+			VAR Dom = SELECTEDVALUE(DQ_Domain_Catalog[DomainName])
+			VAR AllFacs = VALUES(Dim_Facility[facility_id])
+			RETURN
+				SWITCH(
+					Dom,
+					"Encounter Coverage", COUNTROWS(FILTER(AllFacs, [DQ Encounter Row Count Audit] > 0)),
+					"Bed Data Coverage", COUNTROWS(FILTER(AllFacs, [DQ Bed Daily Row Count Audit] > 0)),
+					"Survey Coverage", COUNTROWS(FILTER(AllFacs, [DQ Feedback Row Count Audit] > 0)),
+					BLANK()
+				)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 975acb64-0b96-4494-ad5b-b3e1dbcda256
+
+	measure 'DQ Domain Missing Facilities' =
+			VAR TotalFacs = COUNTROWS(VALUES(Dim_Facility[facility_id]))
+			VAR Covered = COALESCE([DQ Domain Covered Facilities], 0)
+			RETURN
+				TotalFacs - Covered
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 79ad27be-89c0-4b09-a359-4de583a84c9d
+
+	measure 'DQ Domain Coverage %' =
+			VAR TotalFacs = COUNTROWS(VALUES(Dim_Facility[facility_id]))
+			RETURN
+				DIVIDE(COALESCE([DQ Domain Covered Facilities], 0), TotalFacs, 0)
+		formatString: 0.0%
+		displayFolder: 05_Data_Quality
+		lineageTag: f03b02c4-3450-4d66-853f-1cc19d5decfc
+
+	measure 'DQ Missing Bed Data Indicator' =
+			VAR BedRows = [DQ Bed Daily Row Count Audit]
+			RETURN
+				IF(BedRows > 0, 0, 1)
+		formatString: 0
+		displayFolder: 05_Data_Quality
+		lineageTag: 69407c3a-9bfa-4ab7-afd3-1003769a8223
+
+	measure 'DQ Missing Survey Data Indicator' =
+			VAR FbRows = [DQ Feedback Row Count Audit]
+			RETURN
+				IF(FbRows > 0, 0, 1)
+		formatString: 0
+		displayFolder: 05_Data_Quality
+		lineageTag: 6f719f5b-ec5a-4e53-820b-634b5cb91dbd
+
+	measure 'DQ Integrity Status Color' =
+			VAR S = [DQ Record Integrity Status]
+			RETURN
+				IF(S = "PASS", "#0F9D91", IF(S = "NOT ASSESSED" || S = "N/A", "#64748B", "#DC4444"))
+		displayFolder: 05_Data_Quality
+		lineageTag: 98cba33d-1021-40af-9b56-651a055e06d5
+
+	measure 'DQ Coverage Status Color' =
+			VAR S = [DQ Coverage Status]
+			RETURN
+				IF(S = "COMPLETE", "#0F9D91", "#E5A000")
+		displayFolder: 05_Data_Quality
+		lineageTag: e104b892-b071-42fd-bdd8-b59ba258a78d
+
+	measure 'Average Claim Value' =
+			VAR ClaimsCnt = [Total Claims Incurred]
+			RETURN
+				IF(ClaimsCnt > 0, DIVIDE([Total Billed Amount], ClaimsCnt), BLANK())
+		formatString: $#,##0.00
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 9465a459-4e21-4908-b44b-afee247052db
+
+	measure 'Total Billed Amount (USD)' =
+			VAR Val = [Total Billed Amount]
+			VAR IsNeg = Val < 0
+			VAR AbsVal = ABS(Val)
+			VAR Rounded = ROUND(AbsVal, 2)
+			VAR Whole = INT(Rounded)
+			VAR Cents = RIGHT("0" & INT(ROUND((Rounded - Whole) * 100, 0)), 2)
+			VAR Billions = INT(Whole / 1000000000)
+			VAR Millions = INT(MOD(Whole, 1000000000) / 1000000)
+			VAR Thousands = INT(MOD(Whole, 1000000) / 1000)
+			VAR Ones = MOD(Whole, 1000)
+			VAR FormattedWhole =
+				IF(
+					Billions > 0, Billions & "," & RIGHT("00" & Millions, 3) & "," & RIGHT("00" & Thousands, 3) & "," & RIGHT("00" & Ones, 3),
+					IF(
+						Millions > 0, Millions & "," & RIGHT("00" & Thousands, 3) & "," & RIGHT("00" & Ones, 3),
+						IF(Thousands > 0, Thousands & "," & RIGHT("00" & Ones, 3), "" & Ones)
+					)
+				)
+			RETURN
+				IF(ISBLANK(Val), BLANK(), IF(IsNeg, "-$", "$") & FormattedWhole & "." & Cents)
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 9326080f-3827-4a7a-b1aa-d60e8be1a2b4
+
+	measure 'Total Paid Amount (USD)' =
+			VAR Val = [Total Paid Amount]
+			VAR IsNeg = Val < 0
+			VAR AbsVal = ABS(Val)
+			VAR Rounded = ROUND(AbsVal, 2)
+			VAR Whole = INT(Rounded)
+			VAR Cents = RIGHT("0" & INT(ROUND((Rounded - Whole) * 100, 0)), 2)
+			VAR Billions = INT(Whole / 1000000000)
+			VAR Millions = INT(MOD(Whole, 1000000000) / 1000000)
+			VAR Thousands = INT(MOD(Whole, 1000000) / 1000)
+			VAR Ones = MOD(Whole, 1000)
+			VAR FormattedWhole =
+				IF(
+					Billions > 0, Billions & "," & RIGHT("00" & Millions, 3) & "," & RIGHT("00" & Thousands, 3) & "," & RIGHT("00" & Ones, 3),
+					IF(
+						Millions > 0, Millions & "," & RIGHT("00" & Thousands, 3) & "," & RIGHT("00" & Ones, 3),
+						IF(Thousands > 0, Thousands & "," & RIGHT("00" & Ones, 3), "" & Ones)
+					)
+				)
+			RETURN
+				IF(ISBLANK(Val), BLANK(), IF(IsNeg, "-$", "$") & FormattedWhole & "." & Cents)
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 729bdba8-0736-4433-ac63-550dbd5b5749
+
+	measure 'Total Condition Records' = COALESCE(COUNTROWS(Fact_Condition), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 32784be8-7243-4cfa-b380-1a92b2eb19c9
+
+	measure 'Total Clinical Disorder Records' = COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[is_clinical_disorder] = TRUE())), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 0a18cb21-638a-487d-a3f7-3e471da3bca5
+
+	measure 'Distinct Clinical Conditions' = COALESCE(CALCULATE(DISTINCTCOUNT(Fact_Condition[condition_code]), KEEPFILTERS(Fact_Condition[is_clinical_disorder] = TRUE())), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: ac3b15ad-184e-42aa-ac7a-25176995f7c9
+
+	measure 'Patients with Clinical Conditions' = COALESCE(CALCULATE(DISTINCTCOUNT(Fact_Condition[patient_id]), KEEPFILTERS(Fact_Condition[is_clinical_disorder] = TRUE())), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 13d73dce-2763-49ea-bc68-4c5a92fb6231
+
+	measure 'Ongoing Condition Records' = COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[is_ongoing] = TRUE())), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: fd227403-99de-4e7c-a141-4dd4df24ddfb
+
+	measure 'Clinical Disorder Share %' = DIVIDE([Total Clinical Disorder Records], [Total Condition Records], 0)
+		formatString: 0.0%
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 72ed8fcf-773e-4dbe-b522-9357204ffadf
+
+	measure 'Clinical Conditions per Encounter' =
+			VAR EncCnt = [Total Encounters]
+			VAR CndCnt = CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[is_clinical_disorder] = TRUE()), USERELATIONSHIP(Fact_Condition[encounter_id], Fact_Encounter[encounter_id]))
+			RETURN
+				IF(EncCnt > 0, DIVIDE(COALESCE(CndCnt, 0), EncCnt), BLANK())
+		formatString: 0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 2f612254-d9d2-47bb-9883-081d3083edd4
+
+	measure 'Total Procedure Volume' = COALESCE(COUNTROWS(Fact_Procedure), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: eee9a53e-41ca-4442-96e8-563b1c3b409c
+
+	measure 'Total Procedure Base Cost' = COALESCE(SUM(Fact_Procedure[base_cost]), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 2dab023e-dd57-4370-aeb3-0872a02a21ce
+
+	measure 'Average Procedure Cost' = IF(COUNTROWS(Fact_Procedure) > 0, AVERAGE(Fact_Procedure[base_cost]), BLANK())
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 9c1a9d03-b54f-4dda-ac32-00782768668c
+
+	measure 'Median Procedure Cost' = IF(COUNTROWS(Fact_Procedure) > 0, MEDIAN(Fact_Procedure[base_cost]), BLANK())
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 15917ab3-a66d-4177-9f19-3fe3ada5ec02
+
+	measure 'Distinct Procedures' = COALESCE(DISTINCTCOUNT(Fact_Procedure[procedure_code]), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 500f766a-d3ff-4c3a-a9b3-f838928614b6
+
+	measure 'Patients with Procedures' = COALESCE(DISTINCTCOUNT(Fact_Procedure[patient_id]), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 663fd284-5053-4bd8-89b0-7b75017b83d1
+
+	measure 'Procedures per Encounter' =
+			VAR EncCnt = [Total Encounters]
+			VAR ProcCnt = CALCULATE(COUNTROWS(Fact_Procedure), USERELATIONSHIP(Fact_Procedure[encounter_id], Fact_Encounter[encounter_id]))
+			RETURN
+				IF(EncCnt > 0, DIVIDE(COALESCE(ProcCnt, 0), EncCnt), BLANK())
+		formatString: 0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: b393b51c-cee5-439b-8ca7-cd03d60e3836
+
+	measure 'Total Medication Records' = COALESCE(COUNTROWS(Fact_Medication), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 894439ca-a697-460b-ac1e-0b95dea0e8db
+
+	measure 'Medication Dispenses' = COALESCE(SUM(Fact_Medication[dispenses]), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 90a45272-08ba-40d5-ba8a-66ccb382e02e
+
+	measure 'Total Medication Cost' = COALESCE(SUM(Fact_Medication[total_cost]), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 549f5895-bc7a-4a3f-bb14-42e064d357a8
+
+	measure 'Average Medication Cost' = IF(COUNTROWS(Fact_Medication) > 0, AVERAGE(Fact_Medication[total_cost]), BLANK())
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 7e009654-354d-43ed-a8e3-d74fc3fe8692
+
+	measure 'Median Medication Cost' = IF(COUNTROWS(Fact_Medication) > 0, MEDIAN(Fact_Medication[total_cost]), BLANK())
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 308cec4d-0033-476e-b7a8-24cecaab861b
+
+	measure 'Distinct Medications' = COALESCE(DISTINCTCOUNT(Fact_Medication[medication_code]), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 21df78eb-69d1-4be4-8a07-d98e53684342
+
+	measure 'Patients with Medication Records' = COALESCE(DISTINCTCOUNT(Fact_Medication[patient_id]), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 14ff62a5-872e-4ac3-ba1d-7d8ce5b41131
+
+	measure 'Medication Cost Outlier Records' = COALESCE(CALCULATE(COUNTROWS(Fact_Medication), KEEPFILTERS(Fact_Medication[is_cost_outlier] = TRUE())), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 43f94d7d-4e3a-459c-a69b-eb7f069a5e79
+
+	measure 'Medication Cost Outlier Spend' = COALESCE(CALCULATE(SUM(Fact_Medication[total_cost]), KEEPFILTERS(Fact_Medication[is_cost_outlier] = TRUE())), 0.0)
+		formatString: $#,##0.00
+		displayFolder: 06_Clinical_Insights
+		lineageTag: 86001310-81bc-43fe-bf65-e8f8541102fa
+
+	measure 'DQ Condition Row Count Audit' = COALESCE(COUNTROWS(Fact_Condition), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: af8cb493-24ed-4c13-8d47-a573ba1cc74f
+
+	measure 'DQ Procedure Row Count Audit' = COALESCE(COUNTROWS(Fact_Procedure), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 85fc7894-293b-455c-ae9a-8231ac17417a
+
+	measure 'DQ Medication Row Count Audit' = COALESCE(COUNTROWS(Fact_Medication), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 925a281f-768c-41a8-92aa-a0d772ef7019
+
+	measure 'DQ Clinical Patient Orphan Keys' =
+			VAR RefPats = CALCULATETABLE(VALUES(Dim_Patient[patient_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR CndPat = COUNTROWS(EXCEPT(VALUES(Fact_Condition[patient_id]), RefPats))
+			VAR PrcPat = COUNTROWS(EXCEPT(VALUES(Fact_Procedure[patient_id]), RefPats))
+			VAR MedPat = COUNTROWS(EXCEPT(VALUES(Fact_Medication[patient_id]), RefPats))
+			RETURN
+				COALESCE(CndPat, 0) + COALESCE(PrcPat, 0) + COALESCE(MedPat, 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 2fd7579f-b0ab-4156-bffa-ea567480f980
+
+	measure 'DQ Clinical Encounter Orphan Keys' =
+			VAR RefEncs = CALCULATETABLE(VALUES(Fact_Encounter[encounter_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department), REMOVEFILTERS(Dim_Date))
+			VAR CndEnc = COUNTROWS(EXCEPT(FILTER(VALUES(Fact_Condition[encounter_id]), NOT(ISBLANK(Fact_Condition[encounter_id]))), RefEncs))
+			VAR PrcEnc = COUNTROWS(EXCEPT(FILTER(VALUES(Fact_Procedure[encounter_id]), NOT(ISBLANK(Fact_Procedure[encounter_id]))), RefEncs))
+			VAR MedEnc = COUNTROWS(EXCEPT(FILTER(VALUES(Fact_Medication[encounter_id]), NOT(ISBLANK(Fact_Medication[encounter_id]))), RefEncs))
+			RETURN
+				COALESCE(CndEnc, 0) + COALESCE(PrcEnc, 0) + COALESCE(MedEnc, 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: d44f7797-045f-4ccb-8845-3f15b3911447
+
+	measure 'DQ Clinical Payer & Date Orphan Keys' =
+			VAR RefPayers = CALCULATETABLE(VALUES(Dim_Payer[payer_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR RefDates = CALCULATETABLE(VALUES(Dim_Date[Date]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR MedPay = COUNTROWS(EXCEPT(FILTER(VALUES(Fact_Medication[payer_id]), NOT(ISBLANK(Fact_Medication[payer_id]))), RefPayers))
+			VAR CndDt = COUNTROWS(EXCEPT(VALUES(Fact_Condition[start_date]), RefDates))
+			VAR PrcDt = COUNTROWS(EXCEPT(VALUES(Fact_Procedure[start_date]), RefDates))
+			VAR MedDt = COUNTROWS(EXCEPT(VALUES(Fact_Medication[start_date]), RefDates))
+			RETURN
+				COALESCE(MedPay, 0) + COALESCE(CndDt, 0) + COALESCE(PrcDt, 0) + COALESCE(MedDt, 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 9296d968-adb9-4f08-9430-15dbc330acc0
+
+	measure 'DQ Clinical Orphan Row Count' =
+			VAR RefPats = CALCULATETABLE(VALUES(Dim_Patient[patient_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR RefEncs = CALCULATETABLE(VALUES(Fact_Encounter[encounter_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department), REMOVEFILTERS(Dim_Date))
+			VAR RefPayers = CALCULATETABLE(VALUES(Dim_Payer[payer_id]), REMOVEFILTERS(Dim_Facility), REMOVEFILTERS(Dim_Department))
+			VAR CndBadPat = EXCEPT(VALUES(Fact_Condition[patient_id]), RefPats)
+			VAR CndBadEnc = EXCEPT(FILTER(VALUES(Fact_Condition[encounter_id]), NOT(ISBLANK(Fact_Condition[encounter_id]))), RefEncs)
+			VAR PrcBadPat = EXCEPT(VALUES(Fact_Procedure[patient_id]), RefPats)
+			VAR PrcBadEnc = EXCEPT(FILTER(VALUES(Fact_Procedure[encounter_id]), NOT(ISBLANK(Fact_Procedure[encounter_id]))), RefEncs)
+			VAR MedBadPat = EXCEPT(VALUES(Fact_Medication[patient_id]), RefPats)
+			VAR MedBadEnc = EXCEPT(FILTER(VALUES(Fact_Medication[encounter_id]), NOT(ISBLANK(Fact_Medication[encounter_id]))), RefEncs)
+			VAR MedBadPay = EXCEPT(VALUES(Fact_Medication[payer_id]), RefPayers)
+			RETURN
+				COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[patient_id] IN CndBadPat || Fact_Condition[encounter_id] IN CndBadEnc)), 0)
+				+ COALESCE(CALCULATE(COUNTROWS(Fact_Procedure), KEEPFILTERS(Fact_Procedure[patient_id] IN PrcBadPat || Fact_Procedure[encounter_id] IN PrcBadEnc)), 0)
+				+ COALESCE(CALCULATE(COUNTROWS(Fact_Medication), KEEPFILTERS(Fact_Medication[patient_id] IN MedBadPat || Fact_Medication[encounter_id] IN MedBadEnc || Fact_Medication[payer_id] IN MedBadPay)), 0)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 218cb4d5-78fd-4cd6-ba3d-ce3c3ba789e3
+
+	measure 'DQ Clinical Orphan Violations' = [DQ Clinical Patient Orphan Keys] + [DQ Clinical Encounter Orphan Keys] + [DQ Clinical Payer & Date Orphan Keys]
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: f7f3a9e2-f8ed-4c9a-99d1-330f6a3545a4
+
+	measure 'DQ Condition Classification Violations' =
+			COALESCE(
+				CALCULATE(
+					COUNTROWS(Fact_Condition),
+					KEEPFILTERS(
+						ISBLANK(Fact_Condition[condition_category]) ||
+						ISBLANK(Fact_Condition[is_clinical_disorder]) ||
+						(Fact_Condition[condition_category] = "Clinical Disorder" && Fact_Condition[is_clinical_disorder] = FALSE()) ||
+						(Fact_Condition[condition_category] <> "Clinical Disorder" && Fact_Condition[is_clinical_disorder] = TRUE())
+					)
+				),
+				0
+			)
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 723cbbec-0d72-4922-85f0-fd58b9b352cc
+
+	measure 'DQ Clinical Cost Violations' =
+			VAR PrcNeg = COALESCE(CALCULATE(COUNTROWS(Fact_Procedure), KEEPFILTERS(Fact_Procedure[base_cost] < 0)), 0)
+			VAR MedNeg = COALESCE(CALCULATE(COUNTROWS(Fact_Medication), KEEPFILTERS(Fact_Medication[total_cost] < 0 || Fact_Medication[base_cost] < 0)), 0)
+			RETURN
+				PrcNeg + MedNeg
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: 7acfe2e7-5413-46fb-af97-85351287f5eb
+
+	measure 'Social Finding Count' = COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[condition_category] = "Social Finding")), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: f095afa3-bd4f-4a5d-ab44-29d843225ef4
+
+	measure 'Administrative/Preventive Count' = COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[condition_category] = "Administrative/Preventive")), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: dbf8bb06-05c4-4ae4-ad33-035e36ed7327
+
+	measure 'Other Condition Count' = COALESCE(CALCULATE(COUNTROWS(Fact_Condition), KEEPFILTERS(Fact_Condition[condition_category] = "Other")), 0)
+		formatString: #,##0
+		displayFolder: 06_Clinical_Insights
+		lineageTag: f20adf63-4a28-4ed7-8996-ef7dfd6c309c
+
+	measure 'High-Cost Medication Cost %' = DIVIDE([Medication Cost Outlier Spend], [Total Medication Cost], 0)
+		formatString: 0.00%
+		displayFolder: 06_Clinical_Insights
+		lineageTag: cb13d82b-9f1c-4f6f-b521-67ee54b4bd05
+
+	measure 'DQ Clinical Records Audited' = [DQ Condition Row Count Audit] + [DQ Procedure Row Count Audit] + [DQ Medication Row Count Audit]
+		formatString: #,##0
+		displayFolder: 05_Data_Quality
+		lineageTag: d403045f-51fe-444b-9867-8f5ad639dd8e
+
+	measure 'Average Claim Value (USD)' =
+			VAR Val = [Average Claim Value]
+			VAR Rounded = ROUND(ABS(Val), 2)
+			VAR Whole = INT(Rounded)
+			VAR Cents = RIGHT("0" & INT(ROUND((Rounded - Whole) * 100, 0)), 2)
+			VAR Thousands = INT(MOD(Whole, 1000000) / 1000)
+			VAR Ones = MOD(Whole, 1000)
+			VAR FormattedWhole = IF(Thousands > 0, Thousands & "," & RIGHT("00" & Ones, 3), "" & Ones)
+			RETURN
+				IF(ISBLANK(Val), BLANK(), IF(Val < 0, "-$", "$") & FormattedWhole & "." & Cents)
+		displayFolder: 03_Revenue_Cycle
+		lineageTag: 4b78e542-f935-4afe-ada6-0f992e89b1ba
 
 	column Placeholder
 		dataType: string
 		isHidden
+		lineageTag: 13ce5756-eb2e-4bd9-bd2e-16b420742760
 		sourceColumn: Placeholder
 
 	partition _Measures = m
 		mode: import
 		source =
-			let
-			    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Placeholder = _t])
-			in
-			    Source
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Placeholder = _t])
+				in
+				    Source
+

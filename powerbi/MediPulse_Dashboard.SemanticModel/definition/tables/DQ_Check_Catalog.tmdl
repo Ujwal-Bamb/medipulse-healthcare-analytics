@@ -1,0 +1,36 @@
+table DQ_Check_Catalog
+	lineageTag: 40f31d88-319c-4d97-adca-5c4793eb0843
+
+	column CheckName
+		dataType: string
+		lineageTag: 501ad1f0-70c9-4986-a341-3245f1636977
+		sourceColumn: CheckName
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 589870f7-39e6-4d73-b585-a091abbfe66a
+		sourceColumn: SortOrder
+
+	partition DQ_Check_Catalog = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [CheckName = text, SortOrder = Int64.Type],
+				        {
+				            {"Orphan Patient Records", 1},
+				            {"Orphan Facility Records", 2},
+				            {"Orphan Provider Records", 3},
+				            {"Negative Claim Costs", 4},
+				            {"Invalid Bed Occupancy", 5},
+				            {"Invalid Satisfaction Ratings", 6},
+				            {"Missing Required Dates", 7},
+				            {"Invalid Encounter Chronology", 8}
+				        }
+				    )
+				in
+				    Source
+

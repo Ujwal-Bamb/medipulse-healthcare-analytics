@@ -104,43 +104,43 @@ This document provides the step-by-step operational procedure for assembling `Me
 
 Use this master audit table to verify each Power BI visual against the verified Python (`04_healthcare_kpi_business_analysis.ipynb`) and SQL (`sql/business_analysis.sql`) baselines:
 
-| Metric Name | Upstream Data Lineage | Python Baseline (Notebook 04) | SQL Warehouse (PostgreSQL / SQLite) | Power BI DAX Measure | Expected Card Output | Tolerance | Audit Sign-Off |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Total Inpatient Discharges** | `Fact_Encounter` (`encounter_class = 'inpatient'`) | 2,752 admissions | 2,752 admissions | `_Measures[Total Inpatient Admissions]` | **2,752** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Inpatient ALOS** | `Fact_Encounter[length_of_stay_days]` | 4.6848 days | 4.6848 days | `_Measures[Inpatient ALOS]` | **4.68 Days** | < 0.001 d | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Inpatient ALOS (Median)** | `Fact_Encounter[length_of_stay_days]` | 2.85 days | 2.85 days | `_Measures[Inpatient ALOS (Median)]` | **2.85 Days** | < 0.01 d | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Weighted Bed Occupancy Rate** | `Fact_Bed_Daily[occupied_beds] / available_beds` | 79.6193% | 79.6193% | `_Measures[Weighted Bed Occupancy Rate]` | **79.62%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Bed Congestion Days (>85%)** | `Fact_Bed_Daily[occupancy_rate] > 0.85` | 2,428 unit-days (15.2%) | 2,428 unit-days | `_Measures[Bed Congestion Frequency %]` | **15.2%** | < 0.1% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **30-Day Acute Readmission Rate** | `Fact_Encounter` (Return within 30 days) | 42.10% | 42.10% | `_Measures[30-Day Readmission Rate]` | **42.10%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Total Gross Billed Charges** | `Fact_Claim[total_billed_amount]` | $163,173,915.20 | $163,173,915.20 | `_Measures[Total Billed Amount]` | **$163.17M** | < $0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Total Paid Collections** | `Fact_Claim[total_paid_amount]` | $163,173,915.20 | $163,173,915.20 | `_Measures[Total Paid Amount]` | **$163.17M** | < $0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Net Collection Ratio (NCR)** | `Paid / Billed` | 100.00% | 100.00% | `_Measures[Net Collection Ratio]` | **100.00%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Patient Out-of-Pocket Share** | `Fact_Encounter[patient_out_of_pocket]` | 27.52% ($43.40M) | 27.52% ($43.40M) | `_Measures[Patient Financial Liability Share %]` | **27.52%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Claim Denial Rate** | `Fact_Claim[claim_status] = 'DENIED'` | 0.00% (0 Denials in Source) | 0.00% | `_Measures[Claim Denial Rate]` | **0.00%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Total Completed Surveys** | `Fact_Feedback` | 6,500 surveys | 6,500 surveys | `_Measures[Total Survey Responses]` | **6,500** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Patient Satisfaction Index** | `Fact_Feedback[satisfaction_score]` | 3.3322 stars | 3.3322 stars | `_Measures[Average Satisfaction Rating]` | **3.33 Stars** | < 0.001 | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Top-Box Rating % (4-5 Stars)** | `Fact_Feedback[satisfaction_score] >= 4` | 52.78% | 52.78% | `_Measures[Top-Box Rating % (4-5 Stars)]` | **52.78%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Bottom-Box % (1-2 Stars)** | `Fact_Feedback[satisfaction_score] <= 2` | 28.52% | 28.52% | `_Measures[Bottom-Box Rating % (1-2 Stars)]` | **28.52%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Mean Clinical Waiting Time** | `Fact_Feedback[waiting_time_minutes]` | 21.5 minutes | 21.5 minutes | `_Measures[Mean Waiting Time (Minutes)]` | **21.5 Min** | < 0.1 min | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **90th Percentile Waiting Time** | `Fact_Feedback[waiting_time_minutes]` | 41.0 minutes | 41.0 minutes | `_Measures[90th Percentile Waiting Time]` | **41.0 Min** | < 0.1 min | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Total Grievances Filed** | `Fact_Feedback[complaint_category]` | 2,834 complaints | 2,834 complaints | `_Measures[Total Grievances Filed]` | **2,834** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Grievance Rate per 1k Visits** | `Grievances / Encounters * 1000` | 43.70 per 1k | 43.70 per 1k | `_Measures[Grievance Rate per 1k Visits]` | **43.70** | < 0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
-| **Waiting-Time Decay Slope ($\beta$)** | Linear regression slope | -0.0150 stars/min | -0.0150 stars/min | `_Measures[Waiting-Time Satisfaction Elasticity]` | **-0.015** | Exact | **VERIFIED (DAX & TMDL) / PENDING MANUAL DESKTOP REFRESH** |
+| Metric Name | Upstream Data Lineage | Python / SQL Verified Baseline | Power BI DAX Measure | Expected Card Output | Tolerance | Audit Sign-Off |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Total Inpatient Admissions** | `Fact_Encounter` (`encounter_class = 'inpatient'`) | 829 inpatient encounters | `_Measures[Card Inpatient Admissions]` | **829** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Inpatient ALOS** | `Fact_Encounter[length_of_stay_days]` | 4.6848 days | `_Measures[Card Inpatient ALOS]` | **4.68** | < 0.01 d | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Inpatient ALOS (Median)** | `Fact_Encounter[length_of_stay_days]` | 2.52 days | `_Measures[Inpatient ALOS (Median)]` | **2.52** | < 0.01 d | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Weighted Bed Occupancy Rate** | `Fact_Bed_Daily[occupied_beds] / available_beds` | 79.62% (Unweighted: 78.91%) | `_Measures[Weighted Bed Occupancy Rate]` | **79.62%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Bed Congestion Days (>85%)** | `Fact_Bed_Daily[occupancy_rate] > 0.85` | 3,388 unit-days (21.21%) | `_Measures[Congestion Frequency % (>85%)]` | **21.21%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Acute 30-Day Return Rate** | `Fact_Encounter` (`emergency/inpatient/urgentcare`, SQL Query 1.3) | 39.75% (Inpatient-only: 10.86%) | `_Measures[30-Day Acute Readmission Rate]` | **39.75%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Total Gross Billed Charges** | `Fact_Claim[total_billed_amount]` | $163,173,915.20 | `_Measures[Total Billed Amount]` | **$163.17M** | < $0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Total Claim Payments** | `Fact_Claim[total_paid_amount]` | $163,173,915.20 | `_Measures[Total Paid Amount]` | **$163.17M** | < $0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Paid-to-Billed Ratio (NCR)** | `Paid / Billed` | 100.00% | `_Measures[Net Collection Ratio]` | **100.00%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Patient Out-of-Pocket Share** | `Fact_Encounter[patient_out_of_pocket]` | 27.52% ($43.40M of $157.71M) | `_Measures[Patient Financial Liability Share %]` | **27.52%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Claim Denial Rate** | `Fact_Claim[claim_status] = 'DENIED'` | 0.00% (0 Denials in Source) | `_Measures[Claim Denial Rate]` | **0.00%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Total Completed Surveys** | `Fact_Feedback` | 6,500 surveys | `_Measures[Completed Surveys]` | **6,500** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Patient Satisfaction Index** | `Fact_Feedback[satisfaction_score]` | 3.3322 stars | `_Measures[Card Average Satisfaction]` | **3.33** | < 0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Top-Box Rating % (4-5 Stars)** | `Fact_Feedback[satisfaction_score] >= 4` | 52.78% | `_Measures[Top-Box Rating % (4-5 Stars)]` | **52.78%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Bottom-Box % (1-2 Stars)** | `Fact_Feedback[satisfaction_score] <= 2` | 28.52% | `_Measures[Bottom-Box Rating % (1-2 Stars)]` | **28.52%** | < 0.01% | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Mean Clinical Waiting Time** | `Fact_Feedback[waiting_time_minutes]` | 21.5 minutes | `_Measures[Card Mean Waiting Time]` | **21.5** | < 0.1 min | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **90th Percentile Waiting Time** | `Fact_Feedback[waiting_time_minutes]` | 41.0 minutes | `_Measures[90th Percentile Waiting Time]` | **41.0** | < 0.1 min | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Total Grievances Filed** | `Fact_Feedback[complaint_category]` | 2,834 complaints | `_Measures[Total Grievances Filed]` | **2,834** | Exact (0) | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Grievance Rate per 1k Visits** | `Grievances / Encounters * 1000` | 43.70 per 1k | `_Measures[Grievance Rate per 1k Visits]` | **43.70** | < 0.01 | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
+| **Waiting-Time Decay Slope ($\beta$)** | OLS linear regression slope | -0.0095 stars/min ($r = -0.114$) | `_Measures[Waiting-Time Satisfaction Elasticity]` | **-0.0095** | < 0.0001 | **VERIFIED (DAX & TMDL) / PENDING MANUAL VISUAL INSPECTION** |
 
 ---
 
 ## 3. Power BI Verification & Desktop Execution Status
 
 - **Data Contracts, Schemas & Upstream Baselines:** `VERIFIED`
-  All underlying CSV files in `data/processed/` and `data/synthetic_extensions/`, SQLite and PostgreSQL schemas, and analytical metrics tie out 100% against `04_healthcare_kpi_business_analysis.ipynb`.
+  All underlying CSV files in `data/processed/` and `data/synthetic_extensions/`, SQLite and PostgreSQL schemas, and analytical metrics tie out against verified source outputs.
 - **DAX Formulas & Power Query M Expressions:** `VERIFIED`
-  Formulas are defensively coded with zero-handling `DIVIDE`, single-direction filtering, explicit `USERELATIONSHIP` role-playing date measures, and correct grain enforcement.
-- **Power BI Desktop GUI Rendering & Visual Refresh:** `PENDING MANUAL DESKTOP REFRESH`
-  Power BI Desktop is a Windows desktop application. Visual canvas rendering and interactive cache population are completed upon opening `powerbi/MediPulse_Dashboard.pbip` in Power BI Desktop and executing a model refresh.
+  Formulas are dynamically computed (zero hardcoded KPIs or test results), defensively coalesced for KPI cards while keeping table aggregations grain-safe, and `Dim_Date` spans `1917-01-01` to `2026-12-31` to prevent `(Blank)` date joins.
+- **Power BI Desktop GUI Rendering & Visual Inspection:** `PENDING MANUAL VISUAL INSPECTION`
+  Headless screenshot rendering is unavailable in this CLI environment. Visual canvas rendering, data refresh, and visual inspection across all 5 pages occur upon opening `powerbi/MediPulse_Dashboard.pbip` in Power BI Desktop and clicking **Refresh**.
 - **Text-Based Power BI Project (.pbip) Artifacts:** `COMPLETED`
-  A full Power BI Project folder (`powerbi/MediPulse_Dashboard.pbip`) containing PBIR multi-page report definitions (`definition.pbir`, `report.json`, `pages.json`, and 84 fully populated `visual.json` containers across all 5 pages configured in a 16:9 widescreen layout with dedicated Left Vertical Rails, Top Header Strips, Top Slicers, unclipped 92px KPI cards, and soft cool-slate `#EEF2F6` canvas theme) and TMDL tabular metadata (`database.tmdl`, `model.tmdl`, `relationships.tmdl`, `tables/*.tmdl`) is provided for direct opening in modern Power BI Desktop installations.
+  `powerbi/MediPulse_Dashboard.pbip` contains PBIR multi-page report definitions (`79` visual containers across 5 pages configured in a `1280 x 720` layout with Dedicated Left Vertical Rail, Top Header Strip, unclipped KPI cards, and `#EEF2F6` canvas theme) and TMDL tabular metadata.
 - **TMDL & PBIR Automated Schema Validation:** `VERIFIED (100% PASS)`
-  All 12 TMDL table definitions, 22 relationships (19 active, 3 inactive), 82 DAX measures, and 84 PBIR visual containers were programmatically validated against Microsoft Fabric PBIR 2.1.0 schema specifications with zero errors, zero field/measure mismatch, zero coordinate boundary violations, and zero KPI card text clipping.
+  All 12 TMDL table definitions, 22 relationships (19 active, 3 inactive), 89 DAX measures, and 79 PBIR visual containers passed Microsoft Fabric PBIR 2.1.0 schema validation and pairwise bounding-box overlap checks with 0 errors and 0 warnings.
 
 ---
 

@@ -1,0 +1,17 @@
+relationship,child_table,child_key,parent_table,parent_key,child_rows,null_fk_rows,distinct_child_keys,distinct_parent_keys,orphan_keys,status
+Encounter -> Patient,data/processed/encounters_cleaned.csv,PATIENT,data/processed/patients_cleaned.csv,Id,64849,0,1119,1119,0,PASS
+Encounter -> Facility,data/processed/encounters_cleaned.csv,ORGANIZATION,data/processed/organizations_cleaned.csv,Id,64849,0,724,798,0,PASS
+Encounter -> Provider,data/processed/encounters_cleaned.csv,PROVIDER,data/processed/providers_cleaned.csv,Id,64849,0,724,798,0,PASS
+Encounter -> Payer,data/processed/encounters_cleaned.csv,PAYER,data/processed/payers_cleaned.csv,Id,64849,0,10,10,0,PASS
+Claim -> Patient,data/processed/claims_cleaned.csv,PATIENTID,data/processed/patients_cleaned.csv,Id,116427,0,1119,1119,0,PASS
+Claim -> Provider,data/processed/claims_cleaned.csv,PROVIDERID,data/processed/providers_cleaned.csv,Id,116427,0,724,798,0,PASS
+Claim -> Primary Payer,data/processed/claims_cleaned.csv,PRIMARYPATIENTINSURANCEID,data/processed/payers_cleaned.csv,Id,116427,8511,9,10,0,PASS
+Claim Tx -> Claim,data/processed/claims_transactions_cleaned.csv,CLAIMID,data/processed/claims_cleaned.csv,Id,1262456,0,116427,116427,0,PASS
+Bed Daily -> Facility,data/synthetic_extensions/fact_bed_daily.csv,facility_id,data/processed/organizations_cleaned.csv,Id,15975,0,3,798,0,PASS
+Bed Daily -> Department,data/synthetic_extensions/fact_bed_daily.csv,department_id,data/synthetic_extensions/departments.csv,department_id,15975,0,5,10,0,PASS
+Feedback -> Patient,data/synthetic_extensions/fact_feedback.csv,patient_id,data/processed/patients_cleaned.csv,Id,6500,0,968,1119,0,PASS
+Feedback -> Encounter,data/synthetic_extensions/fact_feedback.csv,encounter_id,data/processed/encounters_cleaned.csv,Id,6500,0,6500,64849,0,PASS
+Feedback -> Facility,data/synthetic_extensions/fact_feedback.csv,facility_id,data/processed/organizations_cleaned.csv,Id,6500,0,513,798,0,PASS
+Feedback -> Department,data/synthetic_extensions/fact_feedback.csv,department_id,data/synthetic_extensions/departments.csv,department_id,6500,0,10,10,0,PASS
+Enc Dept Map -> Encounter,data/synthetic_extensions/encounter_department_mapping.csv,encounter_id,data/processed/encounters_cleaned.csv,Id,64849,0,64849,64849,0,PASS
+Enc Dept Map -> Department,data/synthetic_extensions/encounter_department_mapping.csv,department_id,data/synthetic_extensions/departments.csv,department_id,64849,0,10,10,0,PASS

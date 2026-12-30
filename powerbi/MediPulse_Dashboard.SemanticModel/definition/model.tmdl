@@ -11,7 +11,12 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_ProTooling = ["DevMode"]
 
+annotation PBI_QueryOrder = ["Dim_Date","Dim_Operations_Date","Dim_Service_Date","Dim_Survey_Date","Dim_Patient","Dim_Facility","Dim_Provider","Dim_Payer","Dim_Department","Fact_Encounter","Fact_Bed_Daily","Fact_Claim","Fact_Claim_Transaction","Fact_Feedback","Fact_Condition","Fact_Procedure","Fact_Medication","DQ_Check_Catalog","DQ_Coverage_Bucket","DQ_Domain_Catalog","_Measures"]
+
 ref table Dim_Date
+ref table Dim_Operations_Date
+ref table Dim_Service_Date
+ref table Dim_Survey_Date
 ref table Dim_Patient
 ref table Dim_Facility
 ref table Dim_Provider
@@ -22,6 +27,19 @@ ref table Fact_Bed_Daily
 ref table Fact_Claim
 ref table Fact_Claim_Transaction
 ref table Fact_Feedback
+ref table Fact_Condition
+ref table Fact_Procedure
+ref table Fact_Medication
+ref table DQ_Check_Catalog
+ref table DQ_Coverage_Bucket
+ref table DQ_Domain_Catalog
 ref table _Measures
+ref table DateTableTemplate_8459a36b-d193-41df-8fe1-2cd4d9ebe8f3
+ref table LocalDateTable_63d95d4e-0867-49e3-a546-7cd1abc3fa3e
+ref table LocalDateTable_808d391d-153b-41da-a0ee-29678659ae2e
+ref table LocalDateTable_25277d35-4312-4c81-a53e-615a5b7aca9b
+ref table LocalDateTable_ae4a592e-e2bb-47af-905e-446547acf457
+ref table LocalDateTable_99c63624-c559-4ad1-8b3e-8b02db618120
 
 ref cultureInfo en-IN
+

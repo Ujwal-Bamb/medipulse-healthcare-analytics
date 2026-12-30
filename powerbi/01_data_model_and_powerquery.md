@@ -75,8 +75,8 @@ The production semantic model defines exactly 22 relationships across 6 dimensio
 2. **Claim Transaction Fanout Guardrail:**
    `Fact_Claim_Transaction` contains 1,262,456 line events representing individual ledger postings (`CHARGE`, `PAYMENT`, `TRANSFERIN`, `TRANSFEROUT`).
    - Total un-filtered `AMOUNT` across transactions equals $198.19M because it sums both `CHARGE` ($163.17M) and `TRANSFERIN` balance transfers ($35.02M).
-   - Evaluated at the `Fact_Claim` header grain, total gross billed charges equal **$163,173,915.20** and total collections equal **$163,173,915.20**.
-   - Therefore, all executive and financial measures (`[Total Gross Billed]`, `[Total Collections]`, `[Net Collection Ratio]`) are defined at the `Fact_Claim` grain. When reporting on `Fact_Claim_Transaction`, measures MUST filter explicitly by `transaction_type = "CHARGE"` or `transaction_type = "PAYMENT"` to prevent double-counting of ledger transfers.
+   - Evaluated at the `Fact_Claim` header grain, total gross billed charges equal **$163,173,915.20** and total claim payments (`TYPE = 'PAYMENT'`) equal **$163,173,915.20**.
+   - Therefore, all executive and financial claim measures (`[Total Gross Billed]`, `[Total Claim Payments]`, `[Net Collection Ratio]`) are defined at the `Fact_Claim` grain. Note that `Total Claim Payments` reflects Synthea transaction-level payment postings matching gross charges rather than audited net cash collections after contractual write-offs. When reporting on `Fact_Claim_Transaction`, measures MUST filter explicitly by `transaction_type = "CHARGE"` or `transaction_type = "PAYMENT"` to prevent double-counting of ledger transfers.
 
 3. **Role-Playing Date Architecture (`USERELATIONSHIP`):**
    `Fact_Encounter` possesses two temporal milestones: `start_date` (admission) and `stop_date` (discharge).
@@ -121,8 +121,8 @@ In Power BI Desktop, open Power Query Editor -> **New Source** -> **Blank Query*
 
 ```powerquery
 let
-    // Define analytical date boundary (2015 to 2026)
-    StartDate = #date(2015, 1, 1),
+    // Define analytical date boundary (1917 to 2026 to cover 100% of historical encounters and claims without blank dates)
+    StartDate = #date(1917, 1, 1),
     EndDate = #date(2026, 12, 31),
     DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
     DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
@@ -288,14 +288,20 @@ let
         {"REVENUE", "total_payer_revenue"},
         {"UNIQUE_CUSTOMERS", "unique_covered_members"}
     }),
-    SetTypes = Table.TransformColumnTypes(RenameColumns, {
+    ReplaceNoInsurance = Table.ReplaceValue(RenameColumns, "NO_INSURANCE", "Self-Pay / Uninsured", Replacer.ReplaceText, {"payer_name"}),
+    ReplaceNoInsuranceOwn = Table.ReplaceValue(ReplaceNoInsurance, "NO_INSURANCE", "Self-Pay", Replacer.ReplaceText, {"ownership_type"}),
+    AddTop6Group = Table.AddColumn(ReplaceNoInsuranceOwn, "payer_group_top6", each if List.Contains({"Medicare", "Humana", "Medicaid", "Blue Cross Blue Shield", "UnitedHealthcare", "Self-Pay / Uninsured"}, [payer_name]) then [payer_name] else "Other Commercial & Dual Plans", type text),
+    AddTop6Sort = Table.AddColumn(AddTop6Group, "payer_group_top6_sort", each if [payer_group_top6] = "Medicare" then 1 else if [payer_group_top6] = "Humana" then 2 else if [payer_group_top6] = "Medicaid" then 3 else if [payer_group_top6] = "Blue Cross Blue Shield" then 4 else if [payer_group_top6] = "UnitedHealthcare" then 5 else if [payer_group_top6] = "Self-Pay / Uninsured" then 6 else 7, Int64.Type),
+    SetTypes = Table.TransformColumnTypes(AddTop6Sort, {
         {"payer_id", type text},
         {"payer_name", type text},
         {"ownership_type", type text},
         {"total_amount_covered", Currency.Type},
         {"total_amount_uncovered", Currency.Type},
         {"total_payer_revenue", Currency.Type},
-        {"unique_covered_members", Int64.Type}
+        {"unique_covered_members", Int64.Type},
+        {"payer_group_top6", type text},
+        {"payer_group_top6_sort", Int64.Type}
     })
 in
     SetTypes
@@ -358,10 +364,12 @@ let
         {"PAYER_COVERAGE", "payer_coverage"}
     }),
     
-    // Derive Stop Date for inactive relationship
+    // Derive Stop Date for inactive relationship and Care Setting groups
     AddStopDate = Table.AddColumn(RenameColumns, "stop_date", each Date.From(DateTimeZone.From([stop_datetime])), type date),
+    AddClassGroup = Table.AddColumn(AddStopDate, "encounter_class_group", each if [encounter_class] = "ambulatory" then "Ambulatory" else if [encounter_class] = "wellness" then "Wellness" else if [encounter_class] = "outpatient" then "Outpatient" else if [encounter_class] = "urgentcare" then "Urgent Care" else if [encounter_class] = "emergency" then "Emergency" else if [encounter_class] = "inpatient" then "Inpatient" else "Other (Home/SNF/Hospice/Virtual)", type text),
+    AddClassGroupSort = Table.AddColumn(AddClassGroup, "encounter_class_group_sort", each if [encounter_class] = "ambulatory" then 1 else if [encounter_class] = "wellness" then 2 else if [encounter_class] = "outpatient" then 3 else if [encounter_class] = "urgentcare" then 4 else if [encounter_class] = "emergency" then 5 else if [encounter_class] = "inpatient" then 6 else 7, Int64.Type),
     
-    SetTypes = Table.TransformColumnTypes(AddStopDate, {
+    SetTypes = Table.TransformColumnTypes(AddClassGroupSort, {
         {"encounter_id", type text},
         {"patient_id", type text},
         {"facility_id", type text},
@@ -380,7 +388,9 @@ let
         {"payer_coverage", Currency.Type},
         {"patient_out_of_pocket", Currency.Type},
         {"length_of_stay_hours", type number},
-        {"length_of_stay_days", type number}
+        {"length_of_stay_days", type number},
+        {"encounter_class_group", type text},
+        {"encounter_class_group_sort", Int64.Type}
     })
 in
     SetTypes
@@ -443,9 +453,12 @@ let
         {"total_billed_amount", Currency.Type},
         {"total_paid_amount", Currency.Type},
         {"outstanding_amount", Currency.Type}
-    })
+    }),
+    RoundBilled = Table.TransformColumns(SetTypes, {{"total_billed_amount", each Number.Round(_, 2), Currency.Type}, {"total_paid_amount", each Number.Round(_, 2), Currency.Type}}),
+    CleanOutstanding = Table.TransformColumns(RoundBilled, {{"outstanding_amount", each Number.Round(_, 2), Currency.Type}}),
+    FixFloatStatus = Table.ReplaceValue(CleanOutstanding, each [claim_status], each if Number.Round([total_billed_amount] - [total_paid_amount], 2) <= 0.01 and [total_billed_amount] > 0 then "PAID" else [claim_status], Replacer.ReplaceValue, {"claim_status"})
 in
-    SetTypes
+    FixFloatStatus
 ```
 
 ---
@@ -495,8 +508,10 @@ In Power Query, connect to CSV: `data/synthetic_extensions/fact_feedback.csv`:
 let
     Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\fact_feedback.csv"), [Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
     PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    ReplaceNone = Table.ReplaceValue(PromoteHeaders, "None", null, Replacer.ReplaceValue, {"complaint_category"}),
-    SetTypes = Table.TransformColumnTypes(ReplaceNone, {
+    ReplaceNone = Table.ReplaceValue(PromoteHeaders, "None", "No Grievance", Replacer.ReplaceValue, {"complaint_category"}),
+    ReplaceNull = Table.ReplaceValue(ReplaceNone, "", "No Grievance", Replacer.ReplaceValue, {"complaint_category"}),
+    ReplaceTrueNull = Table.ReplaceValue(ReplaceNull, null, "No Grievance", Replacer.ReplaceValue, {"complaint_category"}),
+    SetTypes = Table.TransformColumnTypes(ReplaceTrueNull, {
         {"feedback_id", type text},
         {"patient_id", type text},
         {"encounter_id", type text},
@@ -506,7 +521,8 @@ let
         {"waiting_time_minutes", Int64.Type},
         {"satisfaction_score", Int64.Type},
         {"complaint_category", type text}
-    })
+    }),
+    AddRatingLabel = Table.AddColumn(SetTypes, "satisfaction_rating_label", each if [satisfaction_score] = 1 then "1 Star" else Text.From([satisfaction_score]) & " Stars", type text)
 in
-    SetTypes
+    AddRatingLabel
 ```

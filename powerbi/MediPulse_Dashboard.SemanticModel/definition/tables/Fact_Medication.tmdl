@@ -1,0 +1,170 @@
+table Fact_Medication
+	lineageTag: bad4eda2-152d-491a-9c0f-f586534dd9b7
+
+	column medication_id
+		dataType: string
+		isKey
+		lineageTag: 25271380-855d-4559-9f74-8c48b4536293
+		summarizeBy: none
+		sourceColumn: medication_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 562816dc-c203-428a-9081-c4360071a52f
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_id
+		dataType: string
+		isHidden
+		lineageTag: 22e31c62-1b10-428b-a203-c4aefaa1340e
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payer_id
+		dataType: string
+		isHidden
+		lineageTag: d3f5758a-44b3-4b22-a177-027ea56129d5
+		summarizeBy: none
+		sourceColumn: payer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7eb3ee5e-5ade-489b-b65b-f6cfa800d183
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7e1d5b44-b12a-47c4-9a00-761149ba0f6f
+		summarizeBy: none
+		sourceColumn: stop_date
+
+		variation Variation
+			isDefault
+			relationship: 9e7ff877-2169-4c0d-80cd-18bdf36388d2
+			defaultHierarchy: LocalDateTable_99c63624-c559-4ad1-8b3e-8b02db618120.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: efe04b50-ed24-44a5-a315-45651f7f1db8
+		summarizeBy: none
+		sourceColumn: start_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e5b8d542-f224-435c-8296-58aa1c1aa575
+		summarizeBy: none
+		sourceColumn: stop_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column medication_code
+		dataType: string
+		lineageTag: 02aaa264-4e7a-47b7-8fba-cc5873207a86
+		summarizeBy: none
+		sourceColumn: medication_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column medication_description
+		dataType: string
+		lineageTag: b4f7bdcb-0204-405b-bfd5-e626fe3b3851
+		summarizeBy: none
+		sourceColumn: medication_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_cost
+		dataType: decimal
+		formatString: $#,##0.00
+		lineageTag: 90ae46f4-4564-4eb7-9258-38fa2966e47d
+		summarizeBy: sum
+		sourceColumn: base_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column payer_coverage
+		dataType: decimal
+		formatString: $#,##0.00
+		lineageTag: 472b1479-9e39-4ffc-8354-481f576282ca
+		summarizeBy: sum
+		sourceColumn: payer_coverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column dispenses
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 2d7b5119-4157-456d-b950-c38bb2f8c6ca
+		summarizeBy: sum
+		sourceColumn: dispenses
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_cost
+		dataType: decimal
+		formatString: $#,##0.00
+		lineageTag: 31bdb68b-096a-4b1d-b97a-c0f7db182f23
+		summarizeBy: sum
+		sourceColumn: total_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_cost_outlier
+		dataType: boolean
+		lineageTag: 3b84d93d-b844-4139-83eb-4431c2ba5069
+		summarizeBy: none
+		sourceColumn: is_cost_outlier
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_code
+		dataType: string
+		lineageTag: 74b6f5ac-f4b9-48cd-8534-b69b2dc06af0
+		summarizeBy: none
+		sourceColumn: reason_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_description
+		dataType: string
+		lineageTag: f45115aa-1078-46f0-b748-c62f94094f88
+		summarizeBy: none
+		sourceColumn: reason_description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Medication = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\medications_clinical.csv"), [Delimiter=",", Columns=17, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"medication_id", type text}, {"patient_id", type text}, {"encounter_id", type text}, {"payer_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"start_datetime", type datetimezone}, {"stop_datetime", type datetimezone}, {"medication_code", type text}, {"medication_description", type text}, {"base_cost", Currency.Type}, {"payer_coverage", Currency.Type}, {"dispenses", Int64.Type}, {"total_cost", Currency.Type}, {"is_cost_outlier", type logical}, {"reason_code", type text}, {"reason_description", type text}})
+				in
+				    SetTypes
+

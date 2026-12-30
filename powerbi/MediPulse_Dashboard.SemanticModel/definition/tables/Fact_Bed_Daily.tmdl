@@ -1,45 +1,59 @@
 table Fact_Bed_Daily
+	lineageTag: 184bffaa-002b-4a8a-b167-f10003e7e6a0
 
 	column bed_daily_id
 		dataType: string
 		isKey
+		lineageTag: 360968a6-4ce6-4921-823f-66af411cbe05
 		sourceColumn: bed_daily_id
 
 	column date_id
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: e9d487a8-956f-4445-86e7-2db853ba60a0
+		summarizeBy: none
 		sourceColumn: date_id
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column facility_id
 		dataType: string
+		lineageTag: 9137ca6a-bc65-4831-9e3d-c83a61d71eac
 		sourceColumn: facility_id
 
 	column department_id
 		dataType: string
+		lineageTag: 68d8082d-8a42-4abc-939b-50c8404ae377
 		sourceColumn: department_id
 
 	column available_beds
 		dataType: int64
 		formatString: #,##0
+		lineageTag: 54fbd608-ecb7-4d7b-9f1b-c5f6a22baa74
 		sourceColumn: available_beds
 
 	column occupied_beds
 		dataType: int64
 		formatString: #,##0
+		lineageTag: 67c69f8a-906f-4d0b-bac8-2a3d4f9d10fa
 		sourceColumn: occupied_beds
 
 	column occupancy_rate
 		dataType: double
 		formatString: 0.00%
+		lineageTag: 89e16285-c86b-437a-994e-6da2e3594f3f
 		sourceColumn: occupancy_rate
 
 	partition Fact_Bed_Daily = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\fact_bed_daily.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    AddBedDailyId = Table.AddColumn(PromoteHeaders, "bed_daily_id", each [date_id] & "_" & [facility_id] & "_" & [department_id], type text),
-			    SetTypes = Table.TransformColumnTypes(AddBedDailyId, {{"bed_daily_id", type text}, {"date_id", type date}, {"facility_id", type text}, {"department_id", type text}, {"available_beds", Int64.Type}, {"occupied_beds", Int64.Type}, {"occupancy_rate", type number}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\synthetic_extensions\fact_bed_daily.csv"), [Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    AddBedDailyId = Table.AddColumn(PromoteHeaders, "bed_daily_id", each [date_id] & "_" & [facility_id] & "_" & [department_id], type text),
+				    SetTypes = Table.TransformColumnTypes(AddBedDailyId, {{"bed_daily_id", type text}, {"date_id", type date}, {"facility_id", type text}, {"department_id", type text}, {"available_beds", Int64.Type}, {"occupied_beds", Int64.Type}, {"occupancy_rate", type number}})
+				in
+				    SetTypes
+

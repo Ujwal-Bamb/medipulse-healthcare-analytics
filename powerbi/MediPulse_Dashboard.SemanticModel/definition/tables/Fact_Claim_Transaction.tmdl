@@ -1,58 +1,75 @@
 table Fact_Claim_Transaction
+	lineageTag: 89af1510-19e4-432a-adef-e1bdcd4688e8
 
 	column transaction_id
 		dataType: string
 		isKey
+		lineageTag: 52ad965f-a1b2-473b-88f4-d41ba9ef7c31
 		sourceColumn: transaction_id
 
 	column claim_id
 		dataType: string
+		lineageTag: dbb4763e-dba7-43e0-a396-2bcb0c7f0be7
 		sourceColumn: claim_id
 
 	column patient_id
 		dataType: string
+		lineageTag: 9d76d651-5bad-4e1d-b7fe-fd5be4a470f2
 		sourceColumn: patient_id
 
 	column transaction_date
 		dataType: dateTime
 		formatString: Short Date
+		lineageTag: c6cf2b5b-7a9b-49d4-8629-5cac55ef4b27
+		summarizeBy: none
 		sourceColumn: transaction_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column transaction_datetime
 		dataType: dateTime
+		lineageTag: 2f569328-338e-41a3-a48b-4f19599953c7
 		sourceColumn: transaction_datetime
 
 	column transaction_type
 		dataType: string
+		lineageTag: 292a51f1-f699-477b-b9bb-f01fda106f51
 		sourceColumn: transaction_type
 
 	column payment_method
 		dataType: string
+		lineageTag: f61278c0-bbea-423f-9ce3-26a5ad3f0f2a
 		sourceColumn: payment_method
 
 	column line_amount
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: d06300db-2579-41ab-946c-47447da17e1f
 		sourceColumn: line_amount
 
 	column line_payments
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: a677b86c-9bd3-4edf-9fcd-79f9b53fa5c8
 		sourceColumn: line_payments
 
 	column line_outstanding
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: b2e8cb63-ccfd-402a-9868-1a68edd30ce4
 		sourceColumn: line_outstanding
 
 	partition Fact_Claim_Transaction = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_transactions_cleaned.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"ID", "CLAIMID", "PATIENTID", "transaction_date", "transaction_datetime", "transaction_type", "AMOUNT", "PAYMENTS", "OUTSTANDING", "METHOD"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"ID", "transaction_id"}, {"CLAIMID", "claim_id"}, {"PATIENTID", "patient_id"}, {"AMOUNT", "line_amount"}, {"PAYMENTS", "line_payments"}, {"OUTSTANDING", "line_outstanding"}, {"METHOD", "payment_method"}}),
-			    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"transaction_id", type text}, {"claim_id", type text}, {"patient_id", type text}, {"transaction_date", type date}, {"transaction_datetime", type datetimezone}, {"transaction_type", type text}, {"payment_method", type text}, {"line_amount", Currency.Type}, {"line_payments", Currency.Type}, {"line_outstanding", Currency.Type}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_transactions_cleaned.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SelectColumns = Table.SelectColumns(PromoteHeaders, {"ID", "CLAIMID", "PATIENTID", "transaction_date", "transaction_datetime", "transaction_type", "AMOUNT", "PAYMENTS", "OUTSTANDING", "METHOD"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"ID", "transaction_id"}, {"CLAIMID", "claim_id"}, {"PATIENTID", "patient_id"}, {"AMOUNT", "line_amount"}, {"PAYMENTS", "line_payments"}, {"OUTSTANDING", "line_outstanding"}, {"METHOD", "payment_method"}}),
+				    SetTypes = Table.TransformColumnTypes(RenameColumns, {{"transaction_id", type text}, {"claim_id", type text}, {"patient_id", type text}, {"transaction_date", type date}, {"transaction_datetime", type datetimezone}, {"transaction_type", type text}, {"payment_method", type text}, {"line_amount", Currency.Type}, {"line_payments", Currency.Type}, {"line_outstanding", Currency.Type}})
+				in
+				    SetTypes
+

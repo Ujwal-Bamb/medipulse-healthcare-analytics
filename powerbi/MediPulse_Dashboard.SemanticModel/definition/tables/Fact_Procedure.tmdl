@@ -1,0 +1,134 @@
+table Fact_Procedure
+	lineageTag: ae7abca0-8a51-4c30-8b7b-44010660dbd2
+
+	column procedure_id
+		dataType: string
+		isKey
+		lineageTag: 5a96c0c5-1f1b-4535-9c3f-7d16d8291c8f
+		summarizeBy: none
+		sourceColumn: procedure_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: string
+		isHidden
+		lineageTag: 24e0904c-c058-48d2-bddd-760d56a6a579
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column encounter_id
+		dataType: string
+		isHidden
+		lineageTag: 68838ab4-903e-484b-9d06-b62ab17046aa
+		summarizeBy: none
+		sourceColumn: encounter_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1fcd448c-43a2-4d11-960f-fbbfc046a81b
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: eb936d66-c000-4953-aa73-38a6f81ae2e7
+		summarizeBy: none
+		sourceColumn: stop_date
+
+		variation Variation
+			isDefault
+			relationship: 76c06adc-b35b-4393-884f-64f6a35f6719
+			defaultHierarchy: LocalDateTable_ae4a592e-e2bb-47af-905e-446547acf457.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e0897ebf-fe6a-4664-9798-0e964ebed69f
+		summarizeBy: none
+		sourceColumn: start_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f5db0aef-23c1-43fe-bb0c-8377c070c7c5
+		summarizeBy: none
+		sourceColumn: stop_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column code_system
+		dataType: string
+		lineageTag: 62880a31-16a2-4afd-9dd1-020a5aceeca8
+		summarizeBy: none
+		sourceColumn: code_system
+
+		annotation SummarizationSetBy = Automatic
+
+	column procedure_code
+		dataType: string
+		lineageTag: 0584181c-fccd-445a-b92a-d6324d447f93
+		summarizeBy: none
+		sourceColumn: procedure_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column procedure_description
+		dataType: string
+		lineageTag: 2c51bedc-a9ff-4ac9-9399-f0660bb73e9d
+		summarizeBy: none
+		sourceColumn: procedure_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_cost
+		dataType: decimal
+		formatString: $#,##0.00
+		lineageTag: 3acc4f59-31b2-4c5f-bf01-3b860fb881a1
+		summarizeBy: sum
+		sourceColumn: base_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_code
+		dataType: string
+		lineageTag: 7f663288-8d18-4698-9351-52132ae49bcc
+		summarizeBy: none
+		sourceColumn: reason_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column reason_description
+		dataType: string
+		lineageTag: 5a803bcf-b621-4a97-b89b-2f4aa65abf26
+		summarizeBy: none
+		sourceColumn: reason_description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Procedure = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\procedures_clinical.csv"), [Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SetTypes = Table.TransformColumnTypes(PromoteHeaders, {{"procedure_id", type text}, {"patient_id", type text}, {"encounter_id", type text}, {"start_date", type date}, {"stop_date", type date}, {"start_datetime", type datetimezone}, {"stop_datetime", type datetimezone}, {"code_system", type text}, {"procedure_code", type text}, {"procedure_description", type text}, {"base_cost", Currency.Type}, {"reason_code", type text}, {"reason_description", type text}})
+				in
+				    SetTypes
+

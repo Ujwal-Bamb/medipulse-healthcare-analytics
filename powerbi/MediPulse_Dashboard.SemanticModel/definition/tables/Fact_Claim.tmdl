@@ -1,60 +1,85 @@
 table Fact_Claim
+	lineageTag: 95a29791-2eb5-445d-8510-ffb6251ee6d9
 
 	column claim_id
 		dataType: string
 		isKey
+		lineageTag: 9cbd5cc7-14f5-4e45-9147-d8ebaf92886d
 		sourceColumn: claim_id
 
 	column patient_id
 		dataType: string
+		isHidden
+		lineageTag: a067c486-b71b-4872-b7aa-a27408b646fe
 		sourceColumn: patient_id
 
 	column provider_id
 		dataType: string
+		isHidden
+		lineageTag: 01171356-d131-413e-b4f0-b69b35930eed
 		sourceColumn: provider_id
 
 	column primary_payer_id
 		dataType: string
+		isHidden
+		lineageTag: 0db56376-a290-46d1-9cb4-ac26d999524b
 		sourceColumn: primary_payer_id
 
 	column service_date
 		dataType: dateTime
+		isHidden
 		formatString: Short Date
+		lineageTag: cb278799-d62e-458c-8f9a-0082e55ab775
+		summarizeBy: none
 		sourceColumn: service_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column service_datetime
 		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5613f8b7-382e-4241-9883-2a036dced504
 		sourceColumn: service_datetime
 
 	column claim_status
 		dataType: string
+		lineageTag: 52034f89-e2f4-4a06-bcba-702ae87686d5
 		sourceColumn: claim_status
 
 	column total_billed_amount
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 1f086e93-edbf-4eb1-8ced-9aac747d0792
 		sourceColumn: total_billed_amount
 
 	column total_paid_amount
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: b82f1bc7-e024-42a5-bb24-c319c83f3283
 		sourceColumn: total_paid_amount
 
 	column outstanding_amount
 		dataType: decimal
 		formatString: $#,##0.00
+		lineageTag: 604fffc6-b286-4ba3-a5b8-1fb5aea1f10a
 		sourceColumn: outstanding_amount
 
 	partition Fact_Claim = m
 		mode: import
 		source =
-			let
-			    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_cleaned.csv"), [Delimiter=",", Columns=40, Encoding=65001, QuoteStyle=QuoteStyle.None]),
-			    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-			    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "PATIENTID", "PROVIDERID", "PRIMARYPATIENTINSURANCEID", "claim_date", "service_datetime", "claim_status", "total_billed_amount", "total_paid_amount", "outstanding_amount"}),
-			    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "claim_id"}, {"PATIENTID", "patient_id"}, {"PROVIDERID", "provider_id"}, {"PRIMARYPATIENTINSURANCEID", "primary_payer_id"}, {"claim_date", "service_date"}}),
-			    ReplaceNullPayer = Table.ReplaceValue(RenameColumns, null, "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
-			    ReplaceBlankPayer = Table.ReplaceValue(ReplaceNullPayer, "", "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
-			    SetTypes = Table.TransformColumnTypes(ReplaceBlankPayer, {{"claim_id", type text}, {"patient_id", type text}, {"provider_id", type text}, {"primary_payer_id", type text}, {"service_date", type date}, {"service_datetime", type datetimezone}, {"claim_status", type text}, {"total_billed_amount", Currency.Type}, {"total_paid_amount", Currency.Type}, {"outstanding_amount", Currency.Type}})
-			in
-			    SetTypes
+				let
+				    Source = Csv.Document(File.Contents("c:\Almabetter\Projects\medipulse_healthcare_analytics\data\processed\claims_cleaned.csv"), [Delimiter=",", Columns=40, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    PromoteHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    SelectColumns = Table.SelectColumns(PromoteHeaders, {"Id", "PATIENTID", "PROVIDERID", "PRIMARYPATIENTINSURANCEID", "claim_date", "service_datetime", "claim_status", "total_billed_amount", "total_paid_amount", "outstanding_amount"}),
+				    RenameColumns = Table.RenameColumns(SelectColumns, {{"Id", "claim_id"}, {"PATIENTID", "patient_id"}, {"PROVIDERID", "provider_id"}, {"PRIMARYPATIENTINSURANCEID", "primary_payer_id"}, {"claim_date", "service_date"}}),
+				    ReplaceNullPayer = Table.ReplaceValue(RenameColumns, null, "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
+				    ReplaceBlankPayer = Table.ReplaceValue(ReplaceNullPayer, "", "e03e23c9-4df1-3eb6-a62d-f70f02301496", Replacer.ReplaceValue, {"primary_payer_id"}),
+				    SetTypes = Table.TransformColumnTypes(ReplaceBlankPayer, {{"claim_id", type text}, {"patient_id", type text}, {"provider_id", type text}, {"primary_payer_id", type text}, {"service_date", type date}, {"service_datetime", type datetimezone}, {"claim_status", type text}, {"total_billed_amount", Currency.Type}, {"total_paid_amount", Currency.Type}, {"outstanding_amount", Currency.Type}}),
+				    RoundBilled = Table.TransformColumns(SetTypes, {{"total_billed_amount", each Number.Round(_, 2), Currency.Type}, {"total_paid_amount", each Number.Round(_, 2), Currency.Type}}),
+				    CleanOutstanding = Table.TransformColumns(RoundBilled, {{"outstanding_amount", each Number.Round(_, 2), Currency.Type}}),
+				    FixFloatStatus = Table.ReplaceValue(CleanOutstanding, each [claim_status], each if Number.Round([total_billed_amount] - [total_paid_amount], 2) <= 0.01 and [total_billed_amount] > 0 then "PAID" else [claim_status], Replacer.ReplaceValue, {"claim_status"})
+				in
+				    FixFloatStatus
+

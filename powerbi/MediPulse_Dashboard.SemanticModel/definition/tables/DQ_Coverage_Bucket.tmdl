@@ -1,0 +1,33 @@
+table DQ_Coverage_Bucket
+	lineageTag: d4089e53-a198-4d25-aa26-c3f2dcd3d613
+
+	column CoverageCategory
+		dataType: string
+		lineageTag: d4339bc5-4af6-48ab-a6e7-d1d2a493d522
+		sourceColumn: CoverageCategory
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2b3a7729-8fee-4d73-b013-ffa565240ff3
+		sourceColumn: SortOrder
+
+	partition DQ_Coverage_Bucket = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [CoverageCategory = text, SortOrder = Int64.Type],
+				        {
+				            {"Full Coverage", 1},
+				            {"Missing Bed Data", 2},
+				            {"Missing Surveys", 3},
+				            {"Missing Bed & Survey", 4},
+				            {"No Encounters", 5}
+				        }
+				    )
+				in
+				    Source
+

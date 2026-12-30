@@ -1,108 +1,131 @@
 table Dim_Date
+	lineageTag: 0445e944-ec54-43b2-9626-e02fe85332f3
 	dataCategory: Time
 
 	column Date
 		dataType: dateTime
 		isKey
 		formatString: Short Date
+		lineageTag: aab5298d-7232-46ce-bcbb-360ffdde8acb
+		summarizeBy: none
 		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column Year
 		dataType: int64
 		formatString: 0
+		lineageTag: 5f6fdcb9-9655-4b82-912a-25ca79fc4c59
 		sourceColumn: Year
 
 	column 'Quarter Number'
 		dataType: int64
 		formatString: 0
+		lineageTag: cbb49364-323c-437b-8920-287b3fa2196e
 		sourceColumn: Quarter Number
 
 	column Quarter
 		dataType: string
+		lineageTag: cb87a762-4d6b-4d89-95ae-b2e752ca0017
 		sourceColumn: Quarter
 		sortByColumn: 'Quarter Number'
 
 	column 'Year Quarter'
 		dataType: string
+		lineageTag: c00d50e9-b10a-4a8b-af10-e4595b66cec4
 		sourceColumn: Year Quarter
 
 	column 'Month Number'
 		dataType: int64
 		formatString: 0
+		lineageTag: 771347f1-3b40-4b96-906d-f5b2c4929bd3
 		sourceColumn: Month Number
 
 	column Month
 		dataType: string
+		lineageTag: 9f7e5300-3157-44fc-95ae-4fd3e1e3a76b
 		sourceColumn: Month
 		sortByColumn: 'Month Number'
 
 	column 'Month Short'
 		dataType: string
+		lineageTag: a2e34638-e64a-4ed4-a0b1-c6e8a0e9dc61
 		sourceColumn: Month Short
 		sortByColumn: 'Month Number'
 
 	column 'Year Month'
 		dataType: string
+		lineageTag: 14d8b7fc-539b-41c4-9b9c-e8ad2929d48e
 		sourceColumn: Year Month
 		sortByColumn: 'Year Month Sort'
 
 	column 'Year Month Sort'
 		dataType: int64
 		formatString: 0
+		lineageTag: 7c40440c-58a0-4a10-9a4f-1479c67ba9aa
 		sourceColumn: Year Month Sort
 
 	column 'Week of Year'
 		dataType: int64
 		formatString: 0
+		lineageTag: fb5d5574-f570-4b8e-98bb-ade02bfa701a
 		sourceColumn: Week of Year
 
 	column 'Day of Month'
 		dataType: int64
 		formatString: 0
+		lineageTag: 831db004-2408-45b0-a094-0fbff8a5998c
 		sourceColumn: Day of Month
 
 	column 'Day of Week Number'
 		dataType: int64
 		formatString: 0
+		lineageTag: 9fb6295a-f8d3-4414-952a-5a3e5585389d
 		sourceColumn: Day of Week Number
 
 	column 'Day of Week'
 		dataType: string
+		lineageTag: b2b02410-e31a-49b7-94da-68a52529d616
 		sourceColumn: Day of Week
 		sortByColumn: 'Day of Week Number'
 
 	column 'Is Weekend'
 		dataType: boolean
+		lineageTag: ceba9594-e6dd-47e1-935a-29e44684f17f
 		sourceColumn: Is Weekend
 
 	column 'Is Current Year'
 		dataType: boolean
+		lineageTag: f3a344a1-0026-488c-b0fe-15f66c4d0a46
 		sourceColumn: Is Current Year
 
 	partition Dim_Date = m
 		mode: import
 		source =
-			let
-			    StartDate = #date(2015, 1, 1),
-			    EndDate = #date(2026, 12, 31),
-			    DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
-			    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
-			    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
-			    SetDateType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
-			    AddYear = Table.AddColumn(SetDateType, "Year", each Date.Year([Date]), Int64.Type),
-			    AddQuarter = Table.AddColumn(AddYear, "Quarter Number", each Date.QuarterOfYear([Date]), Int64.Type),
-			    AddQuarterName = Table.AddColumn(AddQuarter, "Quarter", each "Q" & Text.From([Quarter Number]), type text),
-			    AddYearQuarter = Table.AddColumn(AddQuarterName, "Year Quarter", each Text.From([Year]) & "-Q" & Text.From([Quarter Number]), type text),
-			    AddMonthNum = Table.AddColumn(AddYearQuarter, "Month Number", each Date.Month([Date]), Int64.Type),
-			    AddMonthName = Table.AddColumn(AddMonthNum, "Month", each Date.MonthName([Date]), type text),
-			    AddMonthShort = Table.AddColumn(AddMonthName, "Month Short", each Date.ToText([Date], "MMM"), type text),
-			    AddYearMonth = Table.AddColumn(AddMonthShort, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text),
-			    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year Month Sort", each [Year] * 100 + [Month Number], Int64.Type),
-			    AddWeekNum = Table.AddColumn(AddYearMonthSort, "Week of Year", each Date.WeekOfYear([Date]), Int64.Type),
-			    AddDayOfMonth = Table.AddColumn(AddWeekNum, "Day of Month", each Date.Day([Date]), Int64.Type),
-			    AddDayOfWeek = Table.AddColumn(AddDayOfMonth, "Day of Week Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
-			    AddDayName = Table.AddColumn(AddDayOfWeek, "Day of Week", each Date.DayOfWeekName([Date]), type text),
-			    AddIsWeekend = Table.AddColumn(AddDayName, "Is Weekend", each if [Day of Week Number] >= 6 then true else false, type logical),
-			    AddIsCurrentYear = Table.AddColumn(AddIsWeekend, "Is Current Year", each if [Year] = Date.Year(DateTime.Date(DateTime.LocalNow())) then true else false, type logical)
-			in
-			    AddIsCurrentYear
+				let
+				    StartDate = #date(1917, 10, 9),
+				    EndDate = #date(2026, 12, 4),
+				    DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    SetDateType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(SetDateType, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddYear, "Quarter Number", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarterName = Table.AddColumn(AddQuarter, "Quarter", each "Q" & Text.From([Quarter Number]), type text),
+				    AddYearQuarter = Table.AddColumn(AddQuarterName, "Year Quarter", each Text.From([Year]) & "-Q" & Text.From([Quarter Number]), type text),
+				    AddMonthNum = Table.AddColumn(AddYearQuarter, "Month Number", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNum, "Month", each Date.MonthName([Date]), type text),
+				    AddMonthShort = Table.AddColumn(AddMonthName, "Month Short", each Date.ToText([Date], "MMM"), type text),
+				    AddYearMonth = Table.AddColumn(AddMonthShort, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year Month Sort", each [Year] * 100 + [Month Number], Int64.Type),
+				    AddWeekNum = Table.AddColumn(AddYearMonthSort, "Week of Year", each Date.WeekOfYear([Date]), Int64.Type),
+				    AddDayOfMonth = Table.AddColumn(AddWeekNum, "Day of Month", each Date.Day([Date]), Int64.Type),
+				    AddDayOfWeek = Table.AddColumn(AddDayOfMonth, "Day of Week Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    AddDayName = Table.AddColumn(AddDayOfWeek, "Day of Week", each Date.DayOfWeekName([Date]), type text),
+				    AddIsWeekend = Table.AddColumn(AddDayName, "Is Weekend", each if [Day of Week Number] >= 6 then true else false, type logical),
+				    AddIsCurrentYear = Table.AddColumn(AddIsWeekend, "Is Current Year", each if [Year] = Date.Year(DateTime.Date(DateTime.LocalNow())) then true else false, type logical)
+				in
+				    AddIsCurrentYear
+

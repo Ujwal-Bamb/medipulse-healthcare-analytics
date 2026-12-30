@@ -1,0 +1,65 @@
+table Dim_Survey_Date
+	lineageTag: a7dcf3c4-71e1-4817-97b5-167a6c02786a
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 2bc0d187-d537-4621-bc04-558103cc4f45
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 998e57c4-a05a-423a-b08e-bbbbeafbc776
+		sourceColumn: Year
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: bb5822dc-a50d-4d50-97bf-a16580f64f14
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Sort'
+
+	column 'Year Month Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 53a1af5d-2866-427f-9292-1a3db36e8979
+		sourceColumn: Year Month Sort
+
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: 9424911c-63da-443e-b48c-0364bfe10907
+		sourceColumn: Year Quarter
+		sortByColumn: 'Year Quarter Sort'
+
+	column 'Year Quarter Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fc9751d1-3d71-4c98-b33c-cff141f317b7
+		sourceColumn: Year Quarter Sort
+
+	partition Dim_Survey_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2023, 1, 2),
+				    EndDate = #date(2026, 12, 4),
+				    DayCount = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    SetDateType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(SetDateType, "Year", each Date.Year([Date]), Int64.Type),
+				    AddYearMonth = Table.AddColumn(AddYear, "Year Month", each Date.ToText([Date], "yyyy-MM"), type text),
+				    AddYearMonthSort = Table.AddColumn(AddYearMonth, "Year Month Sort", each [Year] * 100 + Date.Month([Date]), Int64.Type),
+				    AddYearQuarter = Table.AddColumn(AddYearMonthSort, "Year Quarter", each Text.From([Year]) & "-Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddYearQuarterSort = Table.AddColumn(AddYearQuarter, "Year Quarter Sort", each [Year] * 10 + Date.QuarterOfYear([Date]), Int64.Type)
+				in
+				    AddYearQuarterSort
+

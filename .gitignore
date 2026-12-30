@@ -77,3 +77,13 @@ desktop.ini
 *.pem
 secrets/
 credentials/
+
+# --- Local Backups & Recovery Snapshots ---
+# Historical local backups are preserved on disk for safety but excluded from Git.
+backups/
+_backup/
+
+# --- Logs & Backup Temp Files ---
+*.log
+*.bak
+*.old
