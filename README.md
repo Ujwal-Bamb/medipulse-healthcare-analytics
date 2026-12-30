@@ -174,7 +174,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-To regenerate excluded large files (`claims_cleaned.csv`, `claims_transactions_cleaned.csv`, `medipulse_warehouse.db`), place Synthea raw CSV exports in `data/raw/` and run `notebooks/02_data_cleaning.ipynb` and `sql/schema.sql`.
+To regenerate excluded large files (`claims_cleaned.csv`, `claims_transactions_cleaned.csv`, `medipulse_warehouse.db`), follow [`data/README.md`](data/README.md): place Synthea raw CSV exports in `data/raw/` and run `notebooks/02_data_cleaning.ipynb` and `sql/schema.sql`.
 
 ---
 
