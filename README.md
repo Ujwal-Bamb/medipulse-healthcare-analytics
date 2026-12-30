@@ -46,7 +46,7 @@ Automated integrity and coverage governance across **798** unique `facility_id` 
 ![MediPulse Data Quality Audit Dashboard](assets/screenshots/05-data-quality-audit.png)
 
 ### Clinical Insights
-Phase 3A clinical analytics (`2016–2026` default; all-time: **40,636** conditions, **180,579** procedures, **51,578** medications): **12K** (`11,510`) clinical disorder records, **1,027** patients with disorders, **151K** (`151,123`) procedures, **39K** (`39,200`) medication records, **$48.77M** medication cost, and **$30.67** median cost — with condition category split, Top 10 disorders/procedures/medications, annual trend, and age/gender demographics.
+Clinical EHR analytics (`2016–2026` default; all-time: **40,636** conditions, **180,579** procedures, **51,578** medications): **12K** (`11,510`) clinical disorder records, **1,027** distinct patients with disorders, **151K** (`151,123`) procedures, **39K** (`39,200`) medication records, **$48.77M** medication cost (`7` outliers `>$100k` in `2016–2026`; `77` all-time), and **$30.67** median cost — with condition category split, Top 10 disorders/procedures/medications, annual trend, and age/gender demographics.
 
 ![MediPulse Clinical Insights Dashboard](assets/screenshots/06-clinical-insights.png)
 
@@ -129,7 +129,21 @@ Core model tables tracked or generated: `Dim_Patient` (`1,119`), `Dim_Facility` 
 
 - **Automated Integrity Suite (Page 5):** 8 dynamic checks covering orphan patient/facility/provider encounters, negative claim costs, out-of-bounds bed occupancy, invalid satisfaction ratings, missing required dates, and invalid encounter chronology — **8 / 8 PASS (`0` violations)** alongside clinical orphan, classification, and cost checks.
 - **Population Separation:** Core ops/RCM audited records (**203,751**) and clinical records (**272,793**) are explicitly reported separately.
-- **Clinical Classification & Outliers:** Only **39.9%** (`16,227` / `40,636`) of condition rows are clinical disorders; the remainder are social (`14,750`), administrative/preventive (`9,226`), or other (`433`). **77** medication records `>$100k` drive **`$126.92M`** (`76.7%`) of all-time medication spend, so **Median Medication Cost (`$30.67`)** is displayed alongside total spend.
+- **Clinical Classification & Outliers:** Only **38.9%** (`11,510` / `29,606` in `2016–2026`; **39.9%** / `16,227` of `40,636` all-time) of condition rows are clinical disorders; the remainder are social findings (`14,750` all-time), administrative/preventive (`9,226`), or other (`433`). Medication cost is right-skewed by **`77` all-time outliers `>$100k` (`$126.92M`, `76.7%`)** — of which **`7` (`$32.32M`)** occur in `2016–2026` — so **Median Medication Cost (`$30.67`)** is shown alongside total spend.
+
+### Clinical Insights Verified Metrics (`2016-01-01` to `2026-12-04` vs. All-Time)
+
+| Metric | `2016–2026` (Dashboard Default) | All-Time (`1917–2026`) | Notes |
+| :--- | ---: | ---: | :--- |
+| **Clinical Disorder Records** | **11,510** (`12K` card) | `16,227` | Filtered to `is_clinical_disorder = TRUE` |
+| **Patients w/ Clinical Disorders** | **1,027** | `1,110` | Distinct patients (`1,119` across all categories) |
+| **Procedure Volume** | **151,123** (`151K` card) | `180,579` | Incl. screenings & assessments |
+| **Procedure Base Cost** | **$138,775,661.64** | `$167,550,180.25` | Median `$431.40` (non-additive) |
+| **Medication Records** | **39,200** (`39K` card) | `51,578` | Prescription records |
+| **Total Medication Cost** | **$48,772,079.92** | `$165,503,646.73` | `7` outliers in window; `77` all-time (non-additive) |
+| **Median Medication Cost** | **$30.67** | `$30.67` | Robust to high-cost outliers |
+
+> Regenerate the three clinical CSVs anytime via `python scripts/etl_clinical.py` (see [`scripts/README.md`](scripts/README.md) and [`data/README.md`](data/README.md)).
 
 ---
 

@@ -12,9 +12,9 @@ This folder stores cleaned processed datasets and deterministic synthetic extens
 | `providers_cleaned.csv` | 0.15 MB | 798 | `Dim_Provider` |
 | `payers_cleaned.csv` | < 0.01 MB | 10 | `Dim_Payer` |
 | `encounters_cleaned.csv` | 24.33 MB | 64,849 | `Fact_Encounter` |
-| `conditions_clinical.csv` | 7.22 MB | 40,636 | `Fact_Condition` (Phase 3A) |
-| `procedures_clinical.csv` | 41.99 MB | 180,579 | `Fact_Procedure` (Phase 3A) |
-| `medications_clinical.csv` | 14.75 MB | 51,578 | `Fact_Medication` (Phase 3A) |
+| `conditions_clinical.csv` | 7.22 MB | 40,636 | `Fact_Condition` |
+| `procedures_clinical.csv` | 41.99 MB | 180,579 | `Fact_Procedure` |
+| `medications_clinical.csv` | 14.75 MB | 51,578 | `Fact_Medication` |
 
 ### `data/synthetic_extensions/` (Deterministic, `seed=42`)
 - `departments.csv` (`Dim_Department`, 10 rows)
@@ -47,9 +47,9 @@ This folder stores cleaned processed datasets and deterministic synthetic extens
    python -m jupyter nbconvert --to notebook --execute --inplace "notebooks/02_data_cleaning.ipynb"
    ```
 
-3. **Regenerate Phase 3A clinical CSVs** (`conditions_clinical.csv`, `procedures_clinical.csv`, `medications_clinical.csv`):
+3. **Regenerate clinical CSVs** (`conditions_clinical.csv`, `procedures_clinical.csv`, `medications_clinical.csv`):
    ```powershell
-   python scripts\etl_phase3a_clinical.py
+   python scripts\etl_clinical.py
    ```
 
 4. **Rebuild & validate the SQL warehouse** (`medipulse_warehouse.db` or PostgreSQL):

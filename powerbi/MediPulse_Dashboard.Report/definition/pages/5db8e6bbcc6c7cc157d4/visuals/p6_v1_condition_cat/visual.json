@@ -337,7 +337,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Only 39.9% are Clinical Disorders'"
+                  "Value": "'38.9% disorders (2016\u20132026) | 39.9% all'"
                 }
               }
             },

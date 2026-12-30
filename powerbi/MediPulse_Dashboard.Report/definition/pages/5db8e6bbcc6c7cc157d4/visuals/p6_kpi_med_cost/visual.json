@@ -268,7 +268,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Incl. 77 outliers >$100k'"
+                  "Value": "'2016\u20132026: 7 outliers | All: 77'"
                 }
               }
             },

@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "40,636 conditions · 180,579 procedures · 51,578 medications (77 med outliers >$100k skew mean)",
+                    "value": "All-time: 40,636 conditions \u00b7 180,579 procedures \u00b7 51,578 meds (77 outliers >$100k; 7 in 2016\u20132026)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.2pt",

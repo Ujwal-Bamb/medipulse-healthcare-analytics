@@ -1,4 +1,4 @@
-"""Reproducible Phase 3A Clinical ETL for MediPulse Healthcare Analytics.
+"""Reproducible Clinical ETL for MediPulse Healthcare Analytics.
 
 Reads raw Synthea files (read-only):
   - data/raw/conditions.csv
