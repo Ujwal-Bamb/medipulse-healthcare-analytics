@@ -152,8 +152,7 @@ medipulse-healthcare-analytics/
 │   └── user_stories.md                # Agile user stories
 ├── notebooks/                         # 5 ETL, EDA, KPI & SQL validation notebooks
 ├── powerbi/
-│   ├── MediPulse_Dashboard.pbip       # 6-page PBIP project (PBIR + TMDL)
-│   └── 01–04 specification files
+│   └── MediPulse_Dashboard.pbip       # 6-page PBIP project (PBIR + TMDL)
 ├── scripts/                           # ETL, validator & scripts guide
 ├── sql/                               # PostgreSQL DDL, DQ checks & business queries
 ├── .gitignore
@@ -191,7 +190,7 @@ To regenerate excluded large files (`claims_cleaned.csv`, `claims_transactions_c
 - **Project Overview & Requirements:** [`docs/project_overview.md`](docs/project_overview.md) · [`docs/business_requirements.md`](docs/business_requirements.md)
 - **KPI & Data Dictionaries:** [`docs/kpi_dictionary.md`](docs/kpi_dictionary.md) · [`docs/data_dictionary.md`](docs/data_dictionary.md) · [`docs/source_to_target_mapping.md`](docs/source_to_target_mapping.md)
 - **Stories & UAT:** [`docs/user_stories.md`](docs/user_stories.md) · [`docs/uat_test_cases.md`](docs/uat_test_cases.md)
-- **Guides:** [`data/README.md`](data/README.md) · [`scripts/README.md`](scripts/README.md) · [`powerbi/`](powerbi/)
+- **Guides:** [`data/README.md`](data/README.md) · [`scripts/README.md`](scripts/README.md) · [`powerbi/MediPulse_Dashboard.pbip`](powerbi/MediPulse_Dashboard.pbip)
 
 ---
 
